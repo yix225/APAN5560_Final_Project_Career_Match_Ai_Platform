@@ -1,0 +1,184 @@
+{
+  "dataset": {
+    "resume_count": 5,
+    "job_count": 12,
+    "label_source": "manually authored fictional examples"
+  },
+  "warning": "Illustrative synthetic diagnostic only (5 fictional resumes, 12 fictional JDs). Not representative of real users, real hiring performance, or statistical significance. All three algorithms share the same heuristic skill component.",
+  "metrics_note": "P@5 = relevant results in top 5 / 5; Recall@5 = relevant results in top 5 / total relevant; NDCG@5 rewards earlier placement of relevant jobs. Relevance judgments are manually authored.",
+  "skills": {
+    "micro_precision": 0.9737,
+    "micro_recall": 1.0,
+    "micro_f1": 0.9867
+  },
+  "engines": {
+    "tfidf": {
+      "available": true,
+      "engine_used": [
+        "tfidf"
+      ],
+      "mean_precision_at_5": 0.4,
+      "mean_recall_at_5": 0.9,
+      "mean_ndcg_at_5": 0.9226,
+      "what_if_checks": "377/377",
+      "profiles": [
+        {
+          "profile_id": "E01",
+          "top5_ids": [
+            "J01",
+            "J02",
+            "J05",
+            "J03",
+            "J10"
+          ],
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 3
+        },
+        {
+          "profile_id": "E02",
+          "top5_ids": [
+            "J04",
+            "J09",
+            "J02",
+            "J03",
+            "J11"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 2
+        },
+        {
+          "profile_id": "E03",
+          "top5_ids": [
+            "J06",
+            "J02",
+            "J08",
+            "J01",
+            "J05"
+          ],
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "ndcg_at_5": 0.6131471927654584,
+          "relevant_found_at_5": 1
+        },
+        {
+          "profile_id": "E04",
+          "top5_ids": [
+            "J07",
+            "J09",
+            "J04",
+            "J02",
+            "J11"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 2
+        },
+        {
+          "profile_id": "E05",
+          "top5_ids": [
+            "J12",
+            "J01",
+            "J05",
+            "J10",
+            "J08"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 2
+        }
+      ]
+    },
+    "lsi": {
+      "available": true,
+      "engine_used": [
+        "lsi"
+      ],
+      "mean_precision_at_5": 0.44,
+      "mean_recall_at_5": 1.0,
+      "mean_ndcg_at_5": 0.9475,
+      "what_if_checks": "377/377",
+      "profiles": [
+        {
+          "profile_id": "E01",
+          "top5_ids": [
+            "J05",
+            "J01",
+            "J10",
+            "J02",
+            "J08"
+          ],
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 0.9674679834891693,
+          "relevant_found_at_5": 3
+        },
+        {
+          "profile_id": "E02",
+          "top5_ids": [
+            "J04",
+            "J09",
+            "J02",
+            "J07",
+            "J03"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 2
+        },
+        {
+          "profile_id": "E03",
+          "top5_ids": [
+            "J06",
+            "J02",
+            "J08",
+            "J05",
+            "J03"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 0.8503449055347546,
+          "relevant_found_at_5": 2
+        },
+        {
+          "profile_id": "E04",
+          "top5_ids": [
+            "J07",
+            "J11",
+            "J09",
+            "J04",
+            "J10"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 0.9197207891481876,
+          "relevant_found_at_5": 2
+        },
+        {
+          "profile_id": "E05",
+          "top5_ids": [
+            "J12",
+            "J01",
+            "J05",
+            "J10",
+            "J08"
+          ],
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "relevant_found_at_5": 2
+        }
+      ]
+    },
+    "sbert": {
+      "available": false,
+      "error": "SBERT is not installed. Rebuild Docker with INSTALL_SBERT=1 or select LSI."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+method,available,P_at_5,Recall_at_5,NDCG_at_5,actual_engine,error
+tfidf,True,0.4,0.9,0.9226,tfidf,
+lsi,True,0.44,1.0,0.9475,lsi,
+sbert,False,,,,,SBERT is not installed. Rebuild Docker with INSTALL_SBERT=1 or select LSI.

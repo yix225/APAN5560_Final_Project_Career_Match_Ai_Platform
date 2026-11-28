@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CareerMatch AI: explainable matching, skill gap simulation and interview coaching.">
+  <title>CareerMatch AI · Career fit with clarity</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>CareerMatch<span class="brand-ai">AI</span></span></div>
+      <p class="sidebar-caption">INTERACTIVE CAREER STUDIO</p>
+      <nav class="nav" aria-label="Workspace">
+        <button type="button" class="nav-link active" data-tab="setup"><span class="nav-icon">01</span> Resume & Jobs</button>
+        <button type="button" class="nav-link" data-tab="matches"><span class="nav-icon">02</span> Job Matches</button>
+        <button type="button" class="nav-link" data-tab="simulator"><span class="nav-icon">03</span> What-if Simulator</button>
+        <button type="button" class="nav-link" data-tab="coach"><span class="nav-icon">04</span> AI Interview Coach <span class="nav-spark">✦</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="connection-dot"></div><span id="connection-status">Checking API…</span><p>Educational prototype · Demo jobs are fictional · No hiring predictions</p></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar"><span>APAN 5560 · Applied Generative AI</span><span id="provider-status" class="provider-chip">Checking model…</span></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="page active" id="page-setup" aria-label="Resume and jobs">
+        <div class="eyebrow">YOUR CAREER, DECODED</div>
+        <h1>Find your fit.<br><em>See what's next.</em></h1>
+        <p class="lead">An explainable resume-to-job matching assistant with skill-gap analytics, a what-if simulator, and generative AI interview practice.</p>
+        <div class="hero-metrics"><div><strong>01</strong><span>Upload resume</span></div><div><strong>02</strong><span>Explore Top 5</span></div><div><strong>03</strong><span>Simulate growth</span></div><div><strong>04</strong><span>Practice with AI</span></div></div>
+        <div class="layout-two">
+          <div class="panel">
+            <div class="panel-heading"><div><p class="overline">STEP 01</p><h2>Your resume</h2></div><span class="small-icon">↥</span></div>
+            <label class="file-drop" for="resume-file"><span class="file-symbol">↑</span><strong>Choose a PDF or TXT resume</strong><small>Text-based PDF only · 3 MB max</small><input id="resume-file" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+            <div class="or"><span>OR PASTE TEXT</span></div>
+            <label for="resume-text" class="field-label">Resume content</label>
+            <textarea id="resume-text" class="text-area" rows="12" placeholder="Paste your resume, education, projects and experience here…"></textarea>
+            <div class="row-inline"><span id="resume-count" class="muted">0 characters</span><button id="load-demo" class="text-button" type="button">Load sample resume →</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><p class="overline">STEP 02</p><h2>Target opportunities</h2></div><span class="small-icon">⌕</span></div>
+            <div class="data-pill"><span>●</span> <strong id="job-count">12</strong> fictional sample job descriptions <span class="pill-note">Included</span></div>
+            <p class="muted">Start with the provided job descriptions, or add your own target role below. Sample listings are not real vacancies.</p>
+            <div class="job-form"><label class="field-label" for="custom-title">Optional: add your own job description</label><input id="custom-title" placeholder="Job title (e.g. Implementation Consultant)" maxlength="120"><input id="custom-company" placeholder="Company (optional)" maxlength="120"><textarea id="custom-jd" rows="5" placeholder="Paste job responsibilities and qualifications…" maxlength="12000"></textarea><button type="button" id="add-custom" class="ghost-button">+ Add job to matches</button></div>
+            <hr>
+            <p class="microcopy">We combine semantic similarity (60%) with explicit skill coverage (40%). The score is not an employment probability.</p>
+            <button type="button" id="run-match" class="primary-button">Find my matches <span>→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-matches" aria-label="Matches">
+        <div class="eyebrow">EXPLORE YOUR OPTIONS</div><h1 class="section-title">Your top <em>matches.</em></h1>
+        <p class="lead">Not just a score: understand which requirements your resume actually mentions.</p>
+        <div id="no-matches" class="empty-state"><span>⌕</span><h2>No matches yet</h2><p>Start by adding your resume and finding matches.</p><button type="button" class="primary-button" data-goto="setup">Go to setup →</button></div>
+        <div id="match-content" hidden>
+          <div class="metrics-row"><div class="metric-card"><span>Jobs compared</span><strong id="total-jobs">—</strong></div><div class="metric-card"><span>Detected skills</span><strong id="detected-skills">—</strong></div><div class="metric-card"><span>Matching system</span><strong id="engine-used">—</strong></div></div>
+          <div class="layout-results"><div><h2 class="subheading">Recommended positions <small>(Top 5)</small></h2><div id="job-results" class="job-results"></div></div><div><h2 class="subheading">Match breakdown</h2><div class="panel" id="match-details"></div><div class="panel gap-panel"><h3>Skills with wider value</h3><p class="muted">Unmentioned skills occurring most often in your Top 5 job descriptions.</p><div id="priority-gaps"></div></div></div></div>
+          <div class="actions-strip"><button type="button" data-goto="simulator" class="secondary-button">Try what-if simulation →</button><button type="button" data-goto="coach" class="secondary-button">Prepare for an interview ✦</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-simulator" aria-label="What-if simulator">
+        <div class="eyebrow">EXPLORE POSSIBILITY</div><h1 class="section-title">What if you <em>leveled up?</em></h1><p class="lead">Select an unmentioned skill to see the change in our transparent compatibility index. This is hypothetical, not verification of a qualification.</p>
+        <div id="no-simulator" class="empty-state"><h2>Run matching first</h2><p>The simulator uses your selected job and the original matching results.</p><button type="button" class="primary-button" data-goto="setup">Upload resume →</button></div>
+        <div id="sim-content" hidden><div class="layout-two"><div class="panel"><p class="overline">YOUR TARGET ROLE</p><h2 id="sim-job-title"></h2><p class="muted" id="sim-company"></p><h3 class="subheading">Choose skills to simulate</h3><div id="sim-skills" class="skill-options"></div><button type="button" class="primary-button" id="run-sim">Recalculate score →</button></div><div class="panel sim-score-panel"><p class="overline">COMPATIBILITY INDEX</p><div class="score-compare"><div><span>Baseline</span><strong id="base-score">—</strong></div><span class="arrow-big">→</span><div><span>Hypothetical</span><strong id="new-score">—</strong></div></div><div class="progress-track"><div id="sim-progress" class="progress-fill"></div></div><p id="sim-delta" class="change-line">Choose skills and recalculate.</p><p class="microcopy">The semantic portion stays fixed while the explicit JD-skill coverage is recalculated. This score is not a hiring probability.</p></div></div></div>
+      </section>
+
+<section class="page" id="page-coach" aria-label="Generative AI interview coach">
+        <div class="eyebrow"><span class="twinkle">✦</span> GENERATIVE AI STUDIO</div><h1 class="section-title">Practice with <em>purpose.</em></h1><p class="lead">Generate questions grounded in your own resume and a real job description, then get feedback on your answer.</p>
+        <div id="no-coach" class="empty-state"><h2>Select a matched job first</h2><p>Interview questions are tailored to the chosen role.</p><button type="button" data-goto="setup" class="primary-button">Get started →</button></div>
+        <div id="coach-content" hidden>
+          <div class="coach-banner"><span class="star-large">✦</span><div><strong id="coach-job-title">—</strong><span id="coach-company">—</span></div><div id="coach-model-status" class="coach-chip">Model check…</div></div>
+          <div class="layout-two"><div class="panel"><div class="panel-heading"><div><p class="overline">GENERATION</p><h2>Interview questions</h2></div><span class="small-icon">✦</span></div><p class="muted">The model receives the selected JD and a shortened resume context. Questions should be specific and evidence-grounded.</p><button id="generate-questions" class="primary-button" type="button">✦ Generate 5 questions</button><div id="question-list" class="question-list"></div></div>
+          <div class="panel"><div class="panel-heading"><div><p class="overline">FEEDBACK</p><h2>Practice your answer</h2></div><span class="small-icon">◌</span></div><label for="question-select" class="field-label">Choose a question</label><select id="question-select" class="select"><option value="">Generate questions first</option></select><label for="answer-text" class="field-label label-spaced">Your answer</label><textarea class="text-area" id="answer-text" rows="8" placeholder="Write a concise STAR-style response…"></textarea><button id="generate-feedback" class="secondary-button" type="button">✦ Evaluate my answer</button><div id="feedback-content" class="ai-output"></div></div></div>
+          <div class="panel gap-panel"><div class="panel-heading"><div><p class="overline">BONUS GENERATIVE FEATURE</p><h2>Evidence-grounded resume suggestions</h2></div><span class="small-icon">✦</span></div><p class="muted">Get concrete edits based only on experience your resume actually mentions. The model is instructed not to invent credentials.</p><button id="generate-suggestions" class="ghost-button" type="button">✦ Suggest resume improvements</button><div id="suggestions-content" class="ai-output"></div></div>
+          <p class="privacy-note">Privacy: resumes are processed in memory for each request. When you use the AI features, your resume and JD text are sent to your configured model provider. Do not upload sensitive personal data without permission.</p>
+        </div>
+      </section>
+
+      <footer class="footer">CareerMatch AI · APAN 5560 prototype <span>Explore evidence, not hiring predictions.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

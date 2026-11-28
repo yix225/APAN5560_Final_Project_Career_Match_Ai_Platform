@@ -1,0 +1,32 @@
+[
+  {
+    "profile_id": "E01",
+    "resume": "Analytics intern used Python, SQL, Excel, Tableau and data analysis to build dashboards. Developed forecasting reports and communicated with stakeholders using stakeholder management.",
+    "gold_skills": ["Python", "SQL", "Excel", "Tableau", "Data Analysis", "Forecasting", "Stakeholder Communication"],
+    "relevant_job_ids": ["J01", "J02", "J05"]
+  },
+  {
+    "profile_id": "E02",
+    "resume": "Machine learning research assistant. Built models in Python with scikit-learn, pandas and statistics. Used Git and data cleaning. Comfortable with SQL. No experience with PyTorch.",
+    "gold_skills": ["Machine Learning", "Python", "Scikit-learn", "Pandas", "Statistics", "Git", "Data Cleaning", "SQL"],
+    "relevant_job_ids": ["J04", "J09"]
+  },
+  {
+    "profile_id": "E03",
+    "resume": "Campaign analyst: marketing analytics, A/B testing, SQL, Excel, Power BI and data visualization. Built reporting dashboards and analyzed campaign performance.",
+    "gold_skills": ["Marketing Analytics", "A/B Testing", "SQL", "Excel", "Power BI", "Data Visualization"],
+    "relevant_job_ids": ["J06", "J03"]
+  },
+  {
+    "profile_id": "E04",
+    "resume": "Cloud data engineer specialized in AWS, Docker, Python, SQL, dbt, Snowflake, Apache Airflow, data pipelines, and Git.",
+    "gold_skills": ["AWS", "Docker", "Python", "SQL", "dbt", "Snowflake", "Airflow", "Data Engineering", "Git"],
+    "relevant_job_ids": ["J07", "J09"]
+  },
+  {
+    "profile_id": "E05",
+    "resume": "Program coordinator with experience in project management, Agile scrum, Jira, requirements gathering, stakeholder engagement, Excel, and presentations.",
+    "gold_skills": ["Project Management", "Agile", "Jira", "Requirements Gathering", "Stakeholder Communication", "Excel", "Presentation"],
+    "relevant_job_ids": ["J12", "J01"]
+  }
+]

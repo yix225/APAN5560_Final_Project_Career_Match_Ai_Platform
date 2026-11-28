@@ -1,0 +1,31 @@
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Frontend
+node_modules/
+dist/
+.next/
+
+# MacOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Local database and uploaded resumes
+*.db
+*.sqlite3
+uploads/
+
+# Model cache
+.cache/ 
+

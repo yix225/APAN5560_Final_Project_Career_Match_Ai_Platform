@@ -1,0 +1,18 @@
+Jordan Lee (FICTIONAL SAMPLE RESUME)
+Business Analytics Graduate | New York, NY
+
+EDUCATION
+B.S. Business Analytics.
+
+SKILLS
+Python, SQL, Excel, Tableau, statistics, data visualization, data cleaning,
+data analysis, pandas, Git, requirements gathering, stakeholder communication.
+
+EXPERIENCE
+Analytics Intern: Used Python, SQL, and Excel to clean weekly sales data,
+build Tableau dashboards, and explain findings to nontechnical stakeholders.
+Worked with a manager to document business requirements and create a monthly
+forecasting report.
+
+ACADEMIC PROJECT
+Used A/B testing and data analysis to compare product onboarding flows.

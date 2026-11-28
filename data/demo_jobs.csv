@@ -1,0 +1,13 @@
+id,company,title,location,description
+J01,Demo Company A,Business Analyst,New York,"Requirements: SQL; Excel; Tableau; data analysis; requirements gathering; stakeholder communication; project management; Power BI. Analyze business processes, translate user needs into business requirements, and communicate findings."
+J02,Demo Company B,Data Analyst,Remote,"Requirements: Python; SQL; Excel; pandas; statistics; data visualization; Power BI; data cleaning. Analyze datasets and create dashboards and reports."
+J03,Demo Company C,Product Analyst,Boston,"Requirements: SQL; Python; A/B testing; product analytics; statistics; Tableau; stakeholder communication. Measure product funnel trends and design experiments."
+J04,Demo Company D,Junior Data Scientist,Remote,"Requirements: Python; machine learning; scikit-learn; pandas; statistics; Git; SQL; data cleaning. Develop predictive models and document experiments."
+J05,Demo Company E,Analytics Consultant,New York,"Requirements: Excel; SQL; Tableau; business strategy; data analysis; stakeholder communication; presentation; requirements gathering; Power BI. Deliver recommendations for clients."
+J06,Demo Company F,Marketing Analyst,Chicago,"Requirements: Excel; SQL; marketing analytics; Power BI; statistics; A/B testing; data visualization. Evaluate campaign performance and communicate results."
+J07,Demo Company G,Data Engineer,Seattle,"Requirements: Python; SQL; data engineering; dbt; Airflow; Snowflake; Docker; AWS. Build data pipelines and support production ETL."
+J08,Demo Company H,Financial Analyst,New York,"Requirements: Excel; financial modeling; forecasting; SQL; risk analysis; Power BI. Analyze budgets, forecast business results, and prepare financial reports."
+J09,Demo Company I,Machine Learning Engineer,San Francisco,"Requirements: Python; machine learning; PyTorch; Docker; AWS; Git; API; NLP. Deploy and monitor machine learning models."
+J10,Demo Company J,CRM Operations Analyst,Remote,"Requirements: Excel; SQL; CRM; Salesforce; operations; stakeholder communication; data analysis. Support business operations reporting and CRM adoption."
+J11,Demo Company K,Generative AI Analyst,New York,"Requirements: Python; LLM; prompt engineering; NLP; Streamlit; API; Git; data analysis. Prototype and test generative AI applications."
+J12,Demo Company L,Technical Program Coordinator,Remote,"Requirements: project management; Agile; Jira; stakeholder communication; requirements gathering; Excel; presentation. Coordinate sprints and communicate updates."
