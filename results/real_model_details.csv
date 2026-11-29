@@ -1,0 +1,4 @@
+model,profile_id,precision_at_5,recall_at_5,ndcg_at_5,relevant_found_at_5
+tfidf,R001,0.2,0.5,0.2640681225725909,1
+lsi,R001,0.0,0.0,0.0,0
+sbert,R001,0.2,0.5,0.23719771276929622,1

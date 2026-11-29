@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from backend.main import app, demo_jobs
 from backend.matcher import match_jobs, score_components, simulate
 from backend.skills import extract_skills
+from backend.matcher import score_components
 
 client = TestClient(app)
 RESUME = "Business Analyst with Python, SQL, Excel, project management and stakeholder communication experience."
@@ -114,3 +115,49 @@ def test_score_sensible():
     score,coverage = score_components({"Python"},{"Python", "SQL"},0.6)
     assert coverage == .5 and score == 56.0
     assert "R" not in extract_skills("career track record")
+
+
+def test_matching_score():
+
+    resume_skills = {"Python", "SQL"}
+
+    job_skills = {
+        "Python",
+        "SQL",
+        "Docker",
+        "AWS"
+    }
+
+    score, coverage = score_components(
+        resume_skills,
+        job_skills,
+        0.8
+    )
+
+    assert coverage == 0.5
+    assert score == 68.0
+
+
+def test_simulated_skill_improvement():
+
+    job_skills = {
+        "Python",
+        "SQL",
+        "Docker",
+        "AWS"
+    }
+
+    baseline, _ = score_components(
+        {"Python", "SQL"},
+        job_skills,
+        0.8
+    )
+
+    simulated, _ = score_components(
+        {"Python", "SQL", "Docker"},
+        job_skills,
+        0.8
+    )
+
+    assert simulated > baseline
+    assert simulated == 78.0

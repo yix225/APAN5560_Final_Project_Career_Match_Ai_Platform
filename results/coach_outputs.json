@@ -1,0 +1,247 @@
+[
+  {
+    "case_id": "C001",
+    "model": "gemini-3.1-flash-lite",
+    "baseline": {
+      "questions": [
+        {
+          "question": "Can you describe a complex data pipeline you designed and the specific challenges you faced regarding scalability or latency?"
+        },
+        {
+          "question": "How do you approach choosing between batch processing and stream processing for a new data integration project?"
+        },
+        {
+          "question": "Explain the difference between a data warehouse and a data lake, and describe a scenario where you would recommend one over the other."
+        },
+        {
+          "question": "How do you ensure data quality and consistency throughout the ETL/ELT process?"
+        },
+        {
+          "question": "Describe a time you had to optimize a slow-running SQL query or a resource-heavy data job. What steps did you take to improve performance?"
+        }
+      ]
+    },
+    "personalized": {
+      "questions": [
+        {
+          "question": "Can you explain the difference between a batch processing job and a streaming data pipeline, and how you would approach designing a simple ETL workflow?",
+          "category": "Technical knowledge",
+          "difficulty": "medium",
+          "focus": "Data Engineering fundamentals",
+          "grounding": "The job requires building ETL pipelines, which are foundational to data engineering.",
+          "expected_points": [
+            "Understanding of data movement and transformation stages",
+            "Ability to distinguish between scheduled batch jobs and real-time processing",
+            "Knowledge of how to handle data quality and error logging within a pipeline"
+          ]
+        },
+        {
+          "question": "Looking at your experience with Python and SQL, could you describe a specific data project where you had to transform raw data into a structured format for reporting?",
+          "category": "Resume or project deep dive",
+          "difficulty": "medium",
+          "focus": "Python and SQL application",
+          "grounding": "The candidate lists Python and SQL as core skills; this tests how they have applied these to data tasks.",
+          "expected_points": [
+            "Clear explanation of the source data and the final output",
+            "Specifics on the Python libraries or SQL logic used for transformation",
+            "Demonstration of how the code was optimized for performance or readability"
+          ]
+        },
+        {
+          "question": "If you were tasked with migrating a large dataset from a legacy SQL database to a cloud-based data warehouse, what steps would you take to ensure data integrity during the transfer?",
+          "category": "Problem-solving scenario",
+          "difficulty": "hard",
+          "focus": "Data migration and integrity",
+          "grounding": "Data engineers frequently handle data movement; this tests logical planning for large-scale data tasks.",
+          "expected_points": [
+            "Validation techniques such as row counts and checksums",
+            "Handling of data type mapping and schema evolution",
+            "Strategy for handling failures or partial loads"
+          ]
+        },
+        {
+          "question": "The role requires experience with Apache Spark and Airflow, which are not currently evidenced in your background. How have you approached learning new distributed computing or workflow orchestration tools in the past?",
+          "category": "Skill-gap assessment",
+          "difficulty": "medium",
+          "focus": "Adaptability and learning agility",
+          "grounding": "The job description explicitly requires Spark and Airflow, which are missing from the resume.",
+          "expected_points": [
+            "Examples of self-directed learning or documentation study",
+            "Understanding of the conceptual bridge between existing Python skills and distributed computing",
+            "Willingness to apply theoretical knowledge to hands-on pipeline development"
+          ]
+        },
+        {
+          "question": "Tell me about a time you had to collaborate with a stakeholder who had conflicting requirements for a data project. How did you resolve the situation while maintaining data accuracy?",
+          "category": "Behavioral question",
+          "difficulty": "medium",
+          "focus": "Communication and conflict resolution",
+          "grounding": "Data engineering requires balancing technical constraints with business needs.",
+          "expected_points": [
+            "Active listening to understand the stakeholder's business goal",
+            "Clear communication of technical limitations or trade-offs",
+            "Finding a compromise that preserves data integrity and meets the core requirement"
+          ]
+        }
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "generated": true
+    },
+    "feedback": {
+      "scores": {
+        "relevance": 3,
+        "technical_correctness": 3,
+        "specificity": 2,
+        "communication": 2
+      },
+      "score_reasons": {
+        "relevance": "The answer addresses the core concept of an ETL pipeline but fails to mention reliability or orchestration, which are key components of the job description.",
+        "technical_correctness": "The answer is technically accurate as far as it goes, but it describes a basic script rather than a robust, reliable pipeline.",
+        "specificity": "The answer lacks detail regarding error handling, scheduling, or the tools mentioned in the job description (Airflow, Spark).",
+        "communication": "The answer is overly brief and does not demonstrate a professional understanding of data engineering best practices."
+      },
+      "overall_score": 52.0,
+      "strengths": [
+        "Identifies the fundamental components of an ETL process (extraction and storage)."
+      ],
+      "improvements": [
+        "Include mention of orchestration tools like Airflow to ensure reliability.",
+        "Discuss error handling, logging, and data validation steps.",
+        "Connect the answer to the specific tools mentioned in the job description (Python, SQL, Airflow, Spark)."
+      ],
+      "suggested_structure": "1. Define the pipeline architecture (Source -> Processing -> Destination). 2. Explain how you ensure reliability (e.g., error handling, logging, retries). 3. Mention the tools you would use (Python, SQL, Airflow, Spark). 4. Briefly touch upon monitoring or validation.",
+      "improved_answer": "To design a reliable ETL pipeline, I would use Python for data extraction and transformation, leveraging Apache Spark for processing large datasets efficiently. I would use Airflow to orchestrate these tasks, which allows for scheduling, dependency management, and automatic retries in case of failure. For storage, I would use SQL to ensure the cleaned data is structured and accessible. To ensure reliability, I would implement robust logging and data validation checks at each stage of the pipeline to catch errors early. [Insert specific example of a pipeline you have built or a challenge you solved].",
+      "factual_cautions": [
+        "The candidate has not evidenced experience with Apache Airflow or Apache Spark in the provided resume; ensure these are framed as tools the candidate is prepared to use or is learning, rather than claiming deep expertise if not present."
+      ],
+      "follow_up_question": "Can you describe a specific time you had to troubleshoot a failure in a data pipeline and how you resolved it?",
+      "model": "gemini-3.1-flash-lite",
+      "generated": true
+    },
+    "baseline_latency": 2.157906025007833,
+    "personalized_latency": 4.504454887006432
+  },
+  {
+    "case_id": "C002",
+    "model": "gemini-3.1-flash-lite",
+    "baseline": {
+      "questions": [
+        {
+          "question": "Can you explain the trade-offs between using a relational database versus a NoSQL database for a high-traffic application?"
+        },
+        {
+          "question": "How do you approach designing a scalable API, and what strategies do you use to handle rate limiting and authentication?"
+        },
+        {
+          "question": "Describe a time you had to debug a complex performance bottleneck in a production environment. What was your process?"
+        },
+        {
+          "question": "How do you ensure data consistency and integrity in a distributed system architecture?"
+        },
+        {
+          "question": "What is your experience with implementing CI/CD pipelines, and how do you ensure code quality before deployment?"
+        }
+      ]
+    },
+    "personalized": {
+      "questions": [
+        {
+          "question": "In a distributed system, how would you use Redis to improve the performance of a REST API that frequently queries a PostgreSQL database?",
+          "category": "Technical knowledge",
+          "difficulty": "medium",
+          "focus": "Caching strategies",
+          "grounding": "The job description requires Redis, which is not evidenced in the resume.",
+          "expected_points": [
+            "Explanation of read-through or write-through caching patterns.",
+            "Understanding of cache invalidation strategies to maintain data consistency.",
+            "Reduction of database load by serving frequent read requests from memory."
+          ]
+        },
+        {
+          "question": "Can you describe a specific REST API you developed using Spring Boot and explain how you handled database interactions with PostgreSQL?",
+          "category": "Resume or project deep dive",
+          "difficulty": "medium",
+          "focus": "Application architecture",
+          "grounding": "The resume highlights experience with Java, Spring Boot, and PostgreSQL.",
+          "expected_points": [
+            "Description of the API endpoints and their purpose.",
+            "Explanation of the data access layer (e.g., Spring Data JPA or JDBC).",
+            "Discussion of how you managed database connections or transactions."
+          ]
+        },
+        {
+          "question": "If you notice a significant latency spike in a backend service that interacts with both Redis and PostgreSQL, what steps would you take to identify the bottleneck?",
+          "category": "Problem-solving scenario",
+          "difficulty": "hard",
+          "focus": "System troubleshooting",
+          "grounding": "The job requires working with distributed services using Java, Redis, and PostgreSQL.",
+          "expected_points": [
+            "Checking logs and metrics for both the application and the database.",
+            "Analyzing Redis hit/miss ratios and connection pool status.",
+            "Identifying slow queries in PostgreSQL or network latency between services."
+          ]
+        },
+        {
+          "question": "Since your background is primarily in PostgreSQL, how would you approach learning and integrating Redis into a production-grade Java application?",
+          "category": "Skill-gap assessment",
+          "difficulty": "medium",
+          "focus": "Learning agility",
+          "grounding": "Redis is listed in the job description but is not evidenced in the resume.",
+          "expected_points": [
+            "Demonstration of self-directed learning strategies.",
+            "Understanding of the differences between relational databases and key-value stores.",
+            "Willingness to apply best practices for Redis integration in Java."
+          ]
+        },
+        {
+          "question": "Describe a time when you had to collaborate with a team to resolve a production issue in a backend service. What was your specific contribution to the resolution?",
+          "category": "Behavioral question",
+          "difficulty": "medium",
+          "focus": "Teamwork and ownership",
+          "grounding": "The role involves developing distributed backend services, which requires team collaboration.",
+          "expected_points": [
+            "Clear communication of the problem and the steps taken to fix it.",
+            "Evidence of taking responsibility for the code or debugging process.",
+            "Focus on collaborative problem-solving rather than individual effort."
+          ]
+        }
+      ],
+      "model": "gemini-3.1-flash-lite",
+      "generated": true
+    },
+    "feedback": {
+      "scores": {
+        "relevance": 4,
+        "technical_correctness": 4,
+        "specificity": 2,
+        "communication": 3
+      },
+      "score_reasons": {
+        "relevance": "The answer directly addresses the problem of idempotency in API design.",
+        "technical_correctness": "The logic is sound, but it lacks mention of the specific tools (like Redis) mentioned in the job description which are ideal for this task.",
+        "specificity": "The answer is too brief and lacks details on implementation, such as expiration times or atomic operations.",
+        "communication": "The answer is clear but lacks the professional depth expected of a Backend Engineer."
+      },
+      "overall_score": 67.0,
+      "strengths": [
+        "Correctly identifies the use of unique identifiers (idempotency keys) as the primary solution.",
+        "Concise and to the point."
+      ],
+      "improvements": [
+        "Incorporate the use of Redis for storing request IDs, as it is explicitly mentioned in the job description.",
+        "Explain the lifecycle of the request ID (e.g., setting a TTL/expiration).",
+        "Mention how to handle the response when a duplicate is detected (returning the cached result vs. an error)."
+      ],
+      "suggested_structure": "1. Define the strategy (Idempotency keys). 2. Explain the storage mechanism (Redis). 3. Detail the workflow (Check existence -> Process/Cache -> Return). 4. Mention handling of TTLs.",
+      "improved_answer": "To prevent duplicate API requests, I implement an idempotency strategy using unique request identifiers. I would store these identifiers in Redis, which is well-suited for this due to its fast read/write performance and support for TTL (Time-To-Live) settings. When a request arrives, the service checks if the ID exists in Redis. If it does, we return the cached response or a 'duplicate' indicator. If it does not, we process the request, store the result in Redis with an appropriate expiration time, and then return the response to the client.",
+      "factual_cautions": [
+        "Ensure you have actually used Redis in a project, as it is not currently listed on your resume."
+      ],
+      "follow_up_question": "How would you handle a scenario where the database update succeeds but the Redis write fails, potentially leading to inconsistent state?",
+      "model": "gemini-3.1-flash-lite",
+      "generated": true
+    },
+    "baseline_latency": 1.0023192989756353,
+    "personalized_latency": 2.95811797096394
+  }
+]

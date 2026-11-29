@@ -64,10 +64,42 @@ def demo_jobs() -> list[dict]:
     with (DATA / "demo_jobs.csv").open(newline="", encoding="utf-8") as fp:
         return list(csv.DictReader(fp))
 
+# new function to load the jobs from the database or the demo jobs
+def load_jobs() -> list[dict]:
 
-def jobs_as_dicts(jobs: list[Job] | None) -> list[dict]:
-    return [j.model_dump() for j in jobs] if jobs else demo_jobs()
+    source = os.getenv("JOB_DATA_SOURCE", "demo")
 
+    if source == "demo":
+        return demo_jobs()
+
+    if source != "real":
+        raise ValueError("Invalid JOB_DATA_SOURCE")
+
+    path = DATA / "real_jobs.csv"
+
+    if not path.exists():
+        raise HTTPException(
+            503,
+            "Real job dataset has not been prepared."
+        )
+
+    with path.open(
+        newline="", encoding="utf-8"
+    ) as file:
+
+        records = list(csv.DictReader(file))
+
+    return [
+        Job.model_validate(record).model_dump()
+        for record in records
+    ]
+
+# modify the function to load the jobs from the database or the demo jobs
+def jobs_as_dicts(jobs: list[Job] | None):
+    if jobs:
+        return [j.model_dump() for j in jobs]
+
+    return load_jobs()
 
 def compute(text: str, jobs: list[dict], engine: str):
     try:
@@ -91,11 +123,21 @@ def health():
             "matching_engine": DEFAULT_MATCHING_ENGINE,
             "scoring": "60% semantic + 40% evidence of JD skills (if skills detected); NOT a hiring probability"}
 
-
+# modify the function to load the jobs from the database or the demo jobs
 @app.get("/api/jobs")
 def jobs():
-    return {"jobs": demo_jobs(), "note": "All demo jobs are fictional, not live vacancies."}
 
+    source = os.getenv("JOB_DATA_SOURCE", "demo")
+
+    return {
+        "jobs": load_jobs(),
+        "source": source,
+        "note": (
+            "Collected job postings; availability may change."
+            if source == "real"
+            else "Fictional demonstration job postings."
+        )
+    }
 
 @app.get("/api/example-resume")
 def example_resume():
@@ -128,6 +170,8 @@ async def parse_resume(file: UploadFile = File(...)):
         raise HTTPException(422, "Not enough extractable text. Scanned/image-only PDFs require OCR (not included).")
     return {"resume_text": text[:50000], "characters": min(len(text), 50000), "truncated": len(text) > 50000}
 
+# modify the function to load the jobs from the database or the demo jobs
+# add the note to the function
 
 @app.post("/api/match")
 def match(payload: BaseInput):
@@ -136,7 +180,11 @@ def match(payload: BaseInput):
             "total_jobs": len(ranked), "resume_skills": sorted(extract_skills(payload.resume_text)),
             "recommendations": [public_match(m) for m in ranked[:5]],
             "priority_gaps": priority_gaps(ranked),
-            "note": "Job listings are fictional unless you supply your own JDs. Scores are heuristic; missing means not evidenced in resume."}
+            "note": (
+                "Scores are heuristic compatibility indices. "
+                "Missing skills mean not evidenced in the resume."
+            )
+}
 
 
 @app.post("/api/simulate")

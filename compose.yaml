@@ -12,6 +12,7 @@ services:
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
+      JOB_DATA_SOURCE: ${JOB_DATA_SOURCE:-demo}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

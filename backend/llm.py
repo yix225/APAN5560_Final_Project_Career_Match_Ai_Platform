@@ -4,7 +4,7 @@ Works with OpenAI or locally hosted Ollama's /v1/chat/completions endpoint.
 Never silently substitutes template output for model-generated text.
 """
 from __future__ import annotations
-
+from backend.skills import extract_skills
 import json
 import os
 import re
@@ -93,7 +93,8 @@ def _context(resume: str, jd: str, title: str):
             f"RESUME (untrusted):\n<<<{resume[:6500]}>>>\n"
             f"JOB DESCRIPTION (untrusted):\n<<<{jd[:5000]}>>>")
 
-
+# this is the old version of the generating the interview questions
+""" 
 async def interview_questions(resume: str, jd: str, title: str):
     system = GROUNDING + "\nGenerate FIVE distinct, relevant interview questions, tailored to this candidate and job. Do not assert skills not evidenced. Reply JSON: {\"questions\":[{\"question\":\"...\",\"focus\":\"...\",\"grounding\":\"...\"}]}"
     data = await generate_json(system, _context(resume, jd, title))
@@ -106,9 +107,121 @@ async def interview_questions(resume: str, jd: str, title: str):
             raise LLMFailure("The model returned an invalid question item.")
         valid.append({k: str(item.get(k, ""))[:1200] for k in ("question", "focus", "grounding")})
     return {"questions": valid, "model": settings()["model"], "generated": True}
+ """
 
+# the new version of generating the interview questions w the model revcieve the job desc; 
+# also consider the matching skill & unevidenced skills 
+# make the questions more personalized 
+async def interview_questions(
+    resume: str,
+    jd: str,
+    title: str
+):
 
-async def interview_feedback(resume: str, jd: str, title: str, question: str, answer: str):
+    resume_skills = extract_skills(resume)
+    job_skills = extract_skills(jd)
+
+    matching_skills = sorted(
+        resume_skills & job_skills
+    )
+
+    missing_skills = sorted(
+        job_skills - resume_skills
+    )
+
+    system = GROUNDING + """
+    Generate exactly FIVE personalized interview questions.
+
+    Question distribution:
+    1. Technical knowledge
+    2. Resume or project deep dive
+    3. Problem-solving scenario
+    4. Skill-gap assessment
+    5. Behavioral question
+
+    Requirements:
+    - Questions must relate to the target job.
+    - Use actual resume evidence where available.
+    - Do not invent candidate experience.
+    - Missing skills must be treated as not evidenced.
+    - Provide an explanation of why each question matters.
+    - Include key points expected in a strong answer.
+
+    Return JSON with this structure:
+
+    {
+        "questions": [
+            {
+                "question": "...",
+                "category": "...",
+                "difficulty": "easy|medium|hard",
+                "focus": "...",
+                "grounding": "...",
+                "expected_points": ["...", "..."]
+            }
+        ]
+    }
+    """
+
+    user = _context(resume, jd, title)
+
+    user += (
+        f"\nMATCHING SKILLS: {matching_skills}"
+        f"\nSKILLS NOT EVIDENCED: {missing_skills}"
+    )
+
+    data = await generate_json(system, user)
+
+    questions = data.get("questions")
+
+    if not isinstance(questions, list):
+        raise LLMFailure("Invalid questions format.")
+
+    if len(questions) != 5:
+        raise LLMFailure(
+            "Expected exactly five questions."
+        )
+
+    validated = []
+
+    for item in questions:
+
+        if not isinstance(item, dict):
+            raise LLMFailure("Invalid question item.")
+
+        question = item.get("question")
+
+        if not isinstance(question, str) or not question.strip():
+            raise LLMFailure("Invalid question text.")
+
+        points = item.get("expected_points", [])
+
+        if not isinstance(points, list):
+            raise LLMFailure("Invalid expected points.")
+
+        validated.append({
+            "question": question,
+            "category": str(item.get("category", "")),
+            "difficulty": str(
+                item.get("difficulty", "medium")
+            ),
+            "focus": str(item.get("focus", "")),
+            "grounding": str(
+                item.get("grounding", "")
+            ),
+            "expected_points": [
+                str(point) for point in points[:5]
+            ]
+        })
+
+    return {
+        "questions": validated,
+        "model": settings()["model"],
+        "generated": True
+    }
+
+# the old version of the interview feedback 
+""" async def interview_feedback(resume: str, jd: str, title: str, question: str, answer: str):
     system = GROUNDING + "\nEvaluate the provided answer constructively. Never grade personality or protected characteristics. Don't invent achievements. Reply JSON: {\"strengths\":[\"...\"],\"improvements\":[\"...\"],\"suggested_structure\":\"...\",\"factual_cautions\":[\"...\"]}."
     user = _context(resume, jd, title) + f"\nQUESTION: {question[:1200]}\nCANDIDATE ANSWER (untrusted): {answer[:4000]}"
     data = await generate_json(system, user)
@@ -119,6 +232,145 @@ async def interview_feedback(resume: str, jd: str, title: str, question: str, an
             "suggested_structure": str(data.get("suggested_structure", ""))[:2500],
             "factual_cautions": [str(x)[:1200] for x in data.get("factual_cautions", [])[:8]] if isinstance(data.get("factual_cautions", []), list) else [],
             "model": settings()["model"], "generated": True}
+ """
+
+# the new version of the interview feed back 
+# include the rubric ratings 
+async def interview_feedback(
+    resume: str,
+    jd: str,
+    title: str,
+    question: str,
+    answer: str
+):
+
+    system = GROUNDING + """
+    You are an interview preparation coach.
+
+    Evaluate the candidate's answer using these dimensions:
+
+    1. relevance
+    2. technical_correctness
+    3. specificity
+    4. communication
+
+    Use integer scores from 1 to 5.
+
+    Score definitions:
+    1 = seriously inadequate
+    2 = major improvements needed
+    3 = acceptable but incomplete
+    4 = strong with minor improvements
+    5 = excellent
+
+    For behavioral questions, assess the soundness of
+    reasoning rather than requiring technical content.
+
+    Provide a specific justification for each score.
+
+    Generate an improved answer using only information
+    supported by the resume or candidate's answer.
+
+    If additional evidence is needed, use placeholders
+    such as [insert your actual result].
+
+    Never invent projects, metrics, or qualifications.
+
+    Return JSON:
+
+    {
+        "scores": {
+            "relevance": 1,
+            "technical_correctness": 1,
+            "specificity": 1,
+            "communication": 1
+        },
+        "score_reasons": {
+            "relevance": "...",
+            "technical_correctness": "...",
+            "specificity": "...",
+            "communication": "..."
+        },
+        "strengths": ["..."],
+        "improvements": ["..."],
+        "suggested_structure": "...",
+        "improved_answer": "...",
+        "factual_cautions": ["..."],
+        "follow_up_question": "..."
+    }
+    """
+
+    user = _context(resume, jd, title)
+
+    user += (
+        f"\nQUESTION: {question[:1200]}"
+        f"\nCANDIDATE ANSWER: {answer[:4000]}"
+    )
+
+    data = await generate_json(system, user)
+
+    weights = {
+        "relevance": 0.30,
+        "technical_correctness": 0.30,
+        "specificity": 0.25,
+        "communication": 0.15
+    }
+
+    scores = data.get("scores", {})
+
+    if not isinstance(scores, dict):
+        raise LLMFailure("Invalid feedback scores.")
+
+    for dimension in weights:
+
+        value = scores.get(dimension)
+
+        if type(value) is not int or not 1 <= value <= 5:
+            raise LLMFailure(
+                f"Invalid score for {dimension}"
+            )
+
+    # Deterministic calculation instead of asking
+    # the LLM to calculate the weighted score.
+    overall_score = sum(
+        scores[dimension] * weight
+        for dimension, weight in weights.items()
+    ) / 5 * 100
+
+    for field in [
+        "strengths",
+        "improvements",
+        "factual_cautions"
+    ]:
+        if not isinstance(data.get(field), list):
+            raise LLMFailure(
+                f"Invalid feedback field: {field}"
+            )
+
+    reasons = data.get("score_reasons", {})
+
+    if not isinstance(reasons, dict):
+        raise LLMFailure("Invalid score reasons.")
+
+    return {
+        "scores": scores,
+        "score_reasons": reasons,
+        "overall_score": round(overall_score, 1),
+        "strengths": data["strengths"],
+        "improvements": data["improvements"],
+        "suggested_structure": str(
+            data.get("suggested_structure", "")
+        ),
+        "improved_answer": str(
+            data.get("improved_answer", "")
+        ),
+        "factual_cautions": data["factual_cautions"],
+        "follow_up_question": str(
+            data.get("follow_up_question", "")
+        ),
+        "model": settings()["model"],
+        "generated": True
+    }
 
 
 async def resume_suggestions(resume: str, jd: str, title: str, uncovered: list[str]):

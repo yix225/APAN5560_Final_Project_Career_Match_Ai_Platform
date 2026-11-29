@@ -1,0 +1,292 @@
+[
+  {
+    "profile_id": "R001",
+    "resume": "Analytics professional with 6 years of experience in Python, SQL, Tableau, statistics, dashboard development and stakeholder reporting. Built metrics for payments and customer operations. MS in analytics.",
+    "gold_skills": [
+      "Python",
+      "SQL",
+      "Tableau",
+      "Statistics"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8189909",
+      "GH-stripe-5601881"
+    ]
+  },
+  {
+    "profile_id": "R002",
+    "resume": "Computer science undergraduate graduating May 2028. Built Python and Java applications, implemented data structures and algorithms, used Git and wrote unit tests. Seeking a 2027 internship.",
+    "gold_skills": [
+      "Python",
+      "Java",
+      "Git"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8130805",
+      "GH-figma-6152695004",
+      "GH-databricks-7640764002",
+      "GH-cloudflare-8245197"
+    ]
+  },
+  {
+    "profile_id": "R003",
+    "resume": "Computer science BS graduate seeking new graduate software engineering roles. Internship building REST APIs in Java and Python, SQL databases, Git and unit tests.",
+    "gold_skills": [
+      "Java",
+      "Python",
+      "SQL",
+      "Git"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8130881",
+      "GH-stripe-8202299"
+    ]
+  },
+  {
+    "profile_id": "R004",
+    "resume": "Backend software engineer with 5 years of Java, Scala, SQL and distributed systems experience. Designed reliable data services, database transactions and production monitoring.",
+    "gold_skills": [
+      "Java",
+      "Scala",
+      "SQL",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8012691002",
+      "GH-figma-5552549004"
+    ]
+  },
+  {
+    "profile_id": "R005",
+    "resume": "Senior security engineer with 7 years building Go backend APIs, secrets management, encryption, authentication and access control. Operated Kubernetes services.",
+    "gold_skills": [
+      "Go",
+      "Kubernetes",
+      "Cryptography"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-7396679",
+      "GH-stripe-8175656",
+      "GH-stripe-7982720"
+    ]
+  },
+  {
+    "profile_id": "R006",
+    "resume": "Principal security engineer with 16 years in large distributed systems, identity management, access control, cryptography and Kubernetes security. Led cross-organizational security architecture.",
+    "gold_skills": [
+      "Kubernetes",
+      "Cryptography",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-7274563002",
+      "GH-cloudflare-7053411",
+      "GH-databricks-8612865002"
+    ]
+  },
+  {
+    "profile_id": "R007",
+    "resume": "Staff data scientist with 11 years in fraud detection, risk decisioning, Python, SQL, statistics and supervised machine learning. PhD in statistics; led cross-functional fraud modeling.",
+    "gold_skills": [
+      "Python",
+      "SQL",
+      "Statistics",
+      "Machine Learning"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8323907",
+      "GH-stripe-5601879"
+    ]
+  },
+  {
+    "profile_id": "R008",
+    "resume": "Staff data engineer with 12 years building Spark and Python data pipelines, SQL warehouses, Kafka streaming, distributed systems and production reliability. Led teams.",
+    "gold_skills": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Kafka"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8112043",
+      "GH-databricks-7111068002",
+      "GH-databricks-8012831002"
+    ]
+  },
+  {
+    "profile_id": "R009",
+    "resume": "PhD graduate in computer science specializing in database systems, storage engines and query optimization. Published research and implemented C++ database internals.",
+    "gold_skills": [
+      "C++",
+      "SQL",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8482037002"
+    ]
+  },
+  {
+    "profile_id": "R010",
+    "resume": "Senior networking engineer with 12 years in C++, Go, TCP/IP, load balancing, distributed services, network performance and incident response. Led architecture and mentoring.",
+    "gold_skills": [
+      "C++",
+      "Go",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8433583002",
+      "GH-databricks-8211450002",
+      "GH-databricks-7648669002",
+      "GH-databricks-8211452002",
+      "GH-cloudflare-7541032"
+    ]
+  },
+  {
+    "profile_id": "R011",
+    "resume": "Senior machine learning engineer with 7 years building Python, PyTorch and NLP models, recommendation systems, offline evaluation and production inference.",
+    "gold_skills": [
+      "Python",
+      "PyTorch",
+      "NLP",
+      "Machine Learning"
+    ],
+    "relevant_job_ids": [
+      "GH-airbnb-7975743",
+      "GH-stripe-8224915"
+    ]
+  },
+  {
+    "profile_id": "R012",
+    "resume": "Staff ML engineer with 12 years in fraud classification, abuse detection, real-time feature pipelines, Python, PyTorch and model monitoring. Led ML engineering initiatives.",
+    "gold_skills": [
+      "Python",
+      "PyTorch",
+      "Machine Learning"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8243615",
+      "GH-stripe-8224915"
+    ]
+  },
+  {
+    "profile_id": "R013",
+    "resume": "Staff data scientist with 10 years in marketing attribution, marketplace forecasting, causal inference, experimentation, Python, R and SQL. PhD in economics.",
+    "gold_skills": [
+      "Python",
+      "R",
+      "SQL",
+      "Statistics"
+    ],
+    "relevant_job_ids": [
+      "GH-airbnb-8350696",
+      "GH-databricks-5507088002",
+      "GH-airbnb-7662244",
+      "GH-airbnb-7705262",
+      "GH-stripe-5601879"
+    ]
+  },
+  {
+    "profile_id": "R014",
+    "resume": "Senior full-stack engineer with 9 years in React, TypeScript, JavaScript, web platforms, REST APIs, CI/CD and accessible UI development. Shipped developer-facing infrastructure.",
+    "gold_skills": [
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "CI/CD"
+    ],
+    "relevant_job_ids": [
+      "GH-airbnb-8325753",
+      "GH-databricks-8635225002",
+      "GH-databricks-8635216002"
+    ]
+  },
+  {
+    "profile_id": "R015",
+    "resume": "Staff backend engineer with 11 years in Java, Scala, Go, AWS, Kubernetes, SQL, SaaS microservices and distributed systems. Led cross-team architecture.",
+    "gold_skills": [
+      "Java",
+      "Scala",
+      "Go",
+      "AWS",
+      "Kubernetes",
+      "SQL"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8421894002",
+      "GH-databricks-8093293002",
+      "GH-databricks-8029674002"
+    ]
+  },
+  {
+    "profile_id": "R016",
+    "resume": "Senior software engineer with 8 years developing production LLM applications, Python, Go, API services, retrieval, agent orchestration and cloud infrastructure.",
+    "gold_skills": [
+      "Python",
+      "Go",
+      "REST API",
+      "Machine Learning"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8233899002",
+      "GH-databricks-8416951002",
+      "GH-cloudflare-8262000",
+      "GH-airbnb-8347087"
+    ]
+  },
+  {
+    "profile_id": "R017",
+    "resume": "Engineering manager with 12 years in ML systems and credit risk modeling, Python, statistical modeling, production model monitoring and managing engineering teams.",
+    "gold_skills": [
+      "Python",
+      "Machine Learning",
+      "Statistics"
+    ],
+    "relevant_job_ids": [
+      "GH-stripe-8205280",
+      "GH-airbnb-8393726"
+    ]
+  },
+  {
+    "profile_id": "R018",
+    "resume": "Software engineer with 6 years building payment APIs, Java, Go, SQL, idempotency, transactional systems and distributed service monitoring.",
+    "gold_skills": [
+      "Java",
+      "Go",
+      "SQL",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-airbnb-8274152",
+      "GH-stripe-8421452"
+    ]
+  },
+  {
+    "profile_id": "R019",
+    "resume": "Staff software engineer with 12 years in database storage, C++, Java, distributed data processing, query optimization and performance tuning. Led production architecture.",
+    "gold_skills": [
+      "C++",
+      "Java",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8012831002",
+      "GH-databricks-8012809002",
+      "GH-databricks-8303017002",
+      "GH-databricks-7934466002",
+      "GH-databricks-7477633002"
+    ]
+  },
+  {
+    "profile_id": "R020",
+    "resume": "Senior staff AI infrastructure engineer with 16 years in distributed systems, GPU training, PyTorch, Kubernetes, checkpointing, FSDP and high-performance computing. Led multi-team platform projects.",
+    "gold_skills": [
+      "PyTorch",
+      "Kubernetes",
+      "Distributed Systems"
+    ],
+    "relevant_job_ids": [
+      "GH-databricks-8202698002",
+      "GH-databricks-8909305002"
+    ]
+  }
+]

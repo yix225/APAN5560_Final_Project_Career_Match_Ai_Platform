@@ -28,18 +28,262 @@ function renderMatches(){const result=state.results;$("no-matches").hidden=true;
 }
 async function load(){try{const [health,jobs]=await Promise.all([api("/api/health"),api("/api/jobs")]);state.jobs=jobs.jobs;state.llm=health.llm;$("job-count").textContent=state.jobs.length;$("connection-status").textContent="API connected";$("provider-status").textContent=health.llm.configured?`✦ ${health.llm.provider}: ${health.llm.model}`:"AI model not configured";$("coach-model-status").textContent=health.llm.configured?`Model: ${health.llm.model}`:"Setup API / Ollama to enable";state.engine=health.matching_engine || "sbert"; if(state.engine==="sbert" && !health.methods.sbert_installed){notify("Sentence-BERT is not installed. Set INSTALL_SBERT=1 and rebuild, or use MATCHING_ENGINE=lsi for the lightweight version.","error");}}catch(e){$("connection-status").textContent="API unavailable";notify(e.message,"error");}}
 
-window.addEventListener("DOMContentLoaded",()=>{
-  document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
-  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.goto)));
-  $("resume-text").addEventListener("input",()=>{$("resume-count").textContent=$("resume-text").value.length+" characters";});
-  $("resume-file").addEventListener("change",async ev=>{const file=ev.target.files[0];if(!file)return;const data=new FormData();data.append("file",file);try{notify("Reading uploaded file…");const result=await api("/api/parse-resume",{method:"POST",body:data});$("resume-text").value=result.resume_text;$("resume-count").textContent=result.characters+" characters";notify("Resume text extracted from "+file.name+(result.truncated?" (truncated to 50,000 characters)":""),"success");}catch(e){notify(e.message,"error");}});
-  $("load-demo").addEventListener("click",async()=>{try{const res=await api("/api/example-resume");$("resume-text").value=res.resume_text;$("resume-count").textContent=res.resume_text.length+" characters";notify("Loaded synthetic example resume. This is not a real candidate.","success");}catch(e){notify(e.message,"error");}});
-  $("add-custom").addEventListener("click",()=>{const title=$("custom-title").value.trim(),company=$("custom-company").value.trim()||"Your company",jd=$("custom-jd").value.trim();if(!title||jd.length<20){notify("Add a job title and at least 20 characters of job description.","error");return;}if(state.jobs.length>=100){notify("Job list limit is 100.","error");return;}state.jobs.push({id:"U"+Date.now(),title,company,location:"Custom JD",description:jd});$("job-count").textContent=state.jobs.length;$("custom-jd").value="";$("custom-title").value="";$("custom-company").value="";notify("Custom job added. It will be included in matching.","success");});
-  $("run-match").addEventListener("click",async()=>{const btn=$("run-match");state.resume=$("resume-text").value.trim();if(state.resume.length<30){notify("Paste or upload a resume with at least 30 characters.","error");return;}setBusy(btn,true,"Matching jobs…");try{state.results=await api("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});renderMatches();go("matches");}catch(e){notify(e.message,"error");}finally{setBusy(btn,false);}});
-  $("run-sim").addEventListener("click",async()=>{if(!state.selected)return;const skills=[...$("sim-skills").querySelectorAll("input:checked")].map(x=>x.value),btn=$("run-sim");setBusy(btn,true,"Recalculating…");try{const result=await api("/api/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload({job_id:state.selected.job_id,added_skills:skills}))});$("base-score").textContent=fmt(result.baseline.score);$("new-score").textContent=fmt(result.simulated.score);$("sim-progress").style.width=result.simulated.score+"%";$("sim-delta").textContent=(result.delta>=0?"+":"")+fmt(result.delta)+" hypothetical change";}catch(e){notify(e.message,"error");}finally{setBusy(btn,false);}});
-  $("generate-questions").addEventListener("click",async()=>{const btn=$("generate-questions"),job=currentJob();if(!job)return;setBusy(btn,true,"Generating questions…");try{const result=await api("/api/ai/interview/questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume_text:state.resume,job})});state.questions=result.questions;$("question-list").innerHTML=result.questions.map((x,i)=>`<div class="question-card"><strong>Q${i+1}. ${esc(x.question)}</strong><small>${esc(x.focus)}</small></div>`).join("");$("question-select").innerHTML=result.questions.map((x,i)=>`<option value="${i}">Q${i+1}: ${esc(x.question.slice(0,70))}</option>`).join("");}catch(e){notify(e.message,"error");}finally{setBusy(btn,false);}});
-  $("generate-feedback").addEventListener("click",async()=>{const btn=$("generate-feedback"),i=Number($("question-select").value),q=state.questions[i],ans=$("answer-text").value.trim();if(!q||ans.length<15){notify("Generate questions and write an answer (at least 15 characters) first.","error");return;}setBusy(btn,true,"Evaluating…");try{const result=await api("/api/ai/interview/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume_text:state.resume,job:currentJob(),question:q.question,answer:ans})});$("feedback-content").innerHTML=`<h3>What's working</h3>${bullets(result.strengths)}<h3>Ways to improve</h3>${bullets(result.improvements)}<h3>Answer structure</h3><p>${esc(result.suggested_structure)}</p>${result.factual_cautions.length?'<h3>Claims to verify</h3>'+bullets(result.factual_cautions):''}`;}catch(e){notify(e.message,"error");}finally{setBusy(btn,false);}});
-  $("generate-suggestions").addEventListener("click",async()=>{const btn=$("generate-suggestions");setBusy(btn,true,"Generating suggestions…");try{const result=await api("/api/ai/resume-suggestions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume_text:state.resume,job:currentJob()})});$("suggestions-content").innerHTML=result.suggestions.map((s,i)=>`<div class="ai-suggestion"><h3>${i+1}. ${esc(s.suggestion)}</h3><p><b>Resume evidence:</b> ${esc(s.existing_evidence)}</p><p><b>Why it helps:</b> ${esc(s.why)}</p></div>`).join("")+(result.skills_not_evidenced.length?`<h3>Not evidenced in the resume</h3>${bullets(result.skills_not_evidenced)}`:"");}catch(e){notify(e.message,"error");}finally{setBusy(btn,false);}});
+// helper function for the display the new feedback 
+function renderCoachFeedback(result) {
+
+  const scores = result.scores || {};
+
+  const scoreRows = Object.entries(scores)
+      .map(([name, value]) => `
+          <div class="gap-row">
+              <span>
+                  ${esc(name.replaceAll("_", " "))}
+              </span>
+              <strong>${esc(String(value))}/5</strong>
+          </div>
+          <p class="muted">
+              ${esc(result.score_reasons?.[name] || "")}
+          </p>
+      `).join("");
+
+  $("feedback-content").innerHTML = `
+      <h2>Interview Feedback</h2>
+
+      <h1>
+          ${esc(String(result.overall_score ?? "N/A"))}/100
+      </h1>
+
+      <p>AI-generated coaching assessment</p>
+
+      ${scoreRows}
+
+      <h3>Strengths</h3>
+      ${bullets(result.strengths || [])}
+
+      <h3>Areas for Improvement</h3>
+      ${bullets(result.improvements || [])}
+
+      <h3>Suggested Answer Structure</h3>
+      <p>${esc(result.suggested_structure || "")}</p>
+
+      <h3>Improved Answer</h3>
+      <p>${esc(result.improved_answer || "")}</p>
+
+      <h3>Claims to Verify</h3>
+      ${bullets(result.factual_cautions || [])}
+
+      <h3>Follow-up Question</h3>
+      <p>${esc(result.follow_up_question || "")}</p>
+  `;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".nav-link").forEach(b =>
+    b.addEventListener("click", () => go(b.dataset.tab))
+  );
+  document.querySelectorAll("[data-goto]").forEach(b =>
+    b.addEventListener("click", () => go(b.dataset.goto))
+  );
+
+  $("resume-text").addEventListener("input", () => {
+    $("resume-count").textContent = $("resume-text").value.length + " characters";
+  });
+
+  $("resume-file").addEventListener("change", async ev => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const data = new FormData();
+    data.append("file", file);
+    try {
+      notify("Reading uploaded file…");
+      const result = await api("/api/parse-resume", { method: "POST", body: data });
+      $("resume-text").value = result.resume_text;
+      $("resume-count").textContent = result.characters + " characters";
+      notify(
+        "Resume text extracted from " + file.name +
+        (result.truncated ? " (truncated to 50,000 characters)" : ""),
+        "success"
+      );
+    } catch (e) {
+      notify(e.message, "error");
+    }
+  });
+
+  $("load-demo").addEventListener("click", async () => {
+    try {
+      const res = await api("/api/example-resume");
+      $("resume-text").value = res.resume_text;
+      $("resume-count").textContent = res.resume_text.length + " characters";
+      notify("Loaded synthetic example resume. This is not a real candidate.", "success");
+    } catch (e) {
+      notify(e.message, "error");
+    }
+  });
+
+  $("add-custom").addEventListener("click", () => {
+    const title = $("custom-title").value.trim();
+    const company = $("custom-company").value.trim() || "Your company";
+    const jd = $("custom-jd").value.trim();
+    if (!title || jd.length < 20) {
+      notify("Add a job title and at least 20 characters of job description.", "error");
+      return;
+    }
+    if (state.jobs.length >= 100) {
+      notify("Job list limit is 100.", "error");
+      return;
+    }
+    state.jobs.push({
+      id: "U" + Date.now(),
+      title,
+      company,
+      location: "Custom JD",
+      description: jd,
+    });
+    $("job-count").textContent = state.jobs.length;
+    $("custom-jd").value = "";
+    $("custom-title").value = "";
+    $("custom-company").value = "";
+    notify("Custom job added. It will be included in matching.", "success");
+  });
+
+  $("run-match").addEventListener("click", async () => {
+    const btn = $("run-match");
+    state.resume = $("resume-text").value.trim();
+    if (state.resume.length < 30) {
+      notify("Paste or upload a resume with at least 30 characters.", "error");
+      return;
+    }
+    setBusy(btn, true, "Matching jobs…");
+    try {
+      state.results = await api("/api/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      renderMatches();
+      go("matches");
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+
+  $("run-sim").addEventListener("click", async () => {
+    if (!state.selected) return;
+    const skills = [...$("sim-skills").querySelectorAll("input:checked")].map(x => x.value);
+    const btn = $("run-sim");
+    setBusy(btn, true, "Recalculating…");
+    try {
+      const result = await api("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload({
+          job_id: state.selected.job_id,
+          added_skills: skills,
+        })),
+      });
+      $("base-score").textContent = fmt(result.baseline.score);
+      $("new-score").textContent = fmt(result.simulated.score);
+      $("sim-progress").style.width = result.simulated.score + "%";
+      $("sim-delta").textContent =
+        (result.delta >= 0 ? "+" : "") + fmt(result.delta) + " hypothetical change";
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+
+  $("generate-questions").addEventListener("click", async () => {
+    const btn = $("generate-questions");
+    const job = currentJob();
+    if (!job) return;
+    setBusy(btn, true, "Generating questions…");
+    try {
+      const result = await api("/api/ai/interview/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume_text: state.resume, job }),
+      });
+      state.questions = result.questions;
+      $("question-list").innerHTML = result.questions.map((x, i) =>
+        `<div class="question-card"><strong>Q${i + 1}. ${esc(x.question)}</strong><small>${esc(x.focus)}</small></div>`
+      ).join("");
+      $("question-select").innerHTML = result.questions.map((x, i) =>
+        `<option value="${i}">Q${i + 1}: ${esc(x.question.slice(0, 70))}</option>`
+      ).join("");
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+
+  $("generate-feedback").addEventListener("click", async () => {
+    const btn = $("generate-feedback");
+    const i = Number($("question-select").value);
+    const q = state.questions[i];
+    const ans = $("answer-text").value.trim();
+    if (!q || ans.length < 15) {
+      notify("Generate questions and write an answer (at least 15 characters) first.", "error");
+      return;
+    }
+    setBusy(btn, true, "Evaluating…");
+    try {
+      const result = await api("/api/ai/interview/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume_text: state.resume,
+          job: currentJob(),
+          question: q.question,
+          answer: ans,
+        }),
+      });
+      /* $("feedback-content").innerHTML =
+        `<h3>What's working</h3>${bullets(result.strengths)}` +
+        `<h3>Ways to improve</h3>${bullets(result.improvements)}` +
+        `<h3>Answer structure</h3><p>${esc(result.suggested_structure)}</p>` +
+        (result.factual_cautions.length
+          ? `<h3>Claims to verify</h3>${bullets(result.factual_cautions)}`
+          : ""); */
+      // new display the improved AI interview feedback
+      renderCoachFeedback(result);
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+
+  $("generate-suggestions").addEventListener("click", async () => {
+    const btn = $("generate-suggestions");
+    setBusy(btn, true, "Generating suggestions…");
+    try {
+      const result = await api("/api/ai/resume-suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume_text: state.resume, job: currentJob() }),
+      });
+      $("suggestions-content").innerHTML =
+        result.suggestions.map((s, i) =>
+          `<div class="ai-suggestion">` +
+          `<h3>${i + 1}. ${esc(s.suggestion)}</h3>` +
+          `<p><b>Resume evidence:</b> ${esc(s.existing_evidence)}</p>` +
+          `<p><b>Why it helps:</b> ${esc(s.why)}</p>` +
+          `</div>`
+        ).join("") +
+        (result.skills_not_evidenced.length
+          ? `<h3>Not evidenced in the resume</h3>${bullets(result.skills_not_evidenced)}`
+          : "");
+    } catch (e) {
+      notify(e.message, "error");
+    } finally {
+      setBusy(btn, false);
+    }
+  });
+
   load();
 });
 function bullets(items){return '<ul>'+(items||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';}
