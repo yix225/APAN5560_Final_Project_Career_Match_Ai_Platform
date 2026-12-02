@@ -1,135 +1,55 @@
-import pandas as pd
-import argparse 
+import argparse
 from pathlib import Path
+import pandas as pd
 
 BASE = Path(__file__).resolve().parents[1]
-OUTPUT = BASE / "results" / "coach_metrics.csv"
+DIMENSIONS = ["relevance", "personalization", "grounding", "actionability", "clarity"]
 
 
-parser = argparse.ArgumentParser()
+def summarize(df, source, partial=False):
+    keys = ["case_id", "method", "reviewer"]
+    required = DIMENSIONS + ["unsupported_claim"]
+    if not set(keys + required).issubset(df.columns):
+        raise ValueError("Missing required rating columns")
+    df = df.copy()
+    if df[keys].isna().any().any() or df.duplicated(keys).any():
+        raise ValueError("Missing or duplicate rating identifiers")
+    if not df.method.isin(["baseline", "personalized"]).all():
+        raise ValueError("Unknown method")
+    if source == "human" and df.reviewer.eq("LLM_JUDGE").any():
+        raise ValueError("LLM ratings cannot be reported as human ratings")
+    for col in required:
+        df[col] = pd.to_numeric(df[col], errors="raise")
+        allowed = [0, 1] if col == "unsupported_claim" else [1, 2, 3, 4, 5]
+        if not df.loc[df[col].notna(), col].isin(allowed).all():
+            raise ValueError(f"Invalid ratings in {col}")
+    complete = df[required].notna().all(axis=1)
+    print(f"Complete ratings: {complete.sum()}/{len(df)}")
+    if not partial and not complete.all():
+        raise ValueError("Ratings incomplete; fill them or use --partial for paired preliminary results")
+    df = df.loc[complete].copy()
+    counts = df.groupby(["case_id", "reviewer"])["method"].transform("nunique")
+    if not partial and not counts.eq(2).all():
+        raise ValueError("Unpaired rating records")
+    df = df.loc[counts.eq(2)].copy()
+    if df.empty:
+        raise ValueError("No complete baseline/personalized rating pairs")
+    df["overall_quality"] = df[DIMENSIONS].mean(axis=1)
+    summary = df.groupby("method")[required + ["overall_quality"]].mean()
+    summary["rating_count"] = df.groupby("method").size()
+    summary["case_count"] = df.groupby("method").case_id.nunique()
+    return summary.rename(columns={"unsupported_claim": "unsupported_claim_rating_rate"})
 
-parser.add_argument(
-    "--source",
-    choices=["human", "llm"],
-    default="human"
-)
 
-args = parser.parse_args()
-
-filename = (
-    "coach_human_ratings.csv"
-    if args.source == "human"
-    else "coach_llm_ratings.csv"
-)
-
-df = pd.read_csv(
-    BASE / "evaluation" / filename
-)
-
-if df.empty:
-    raise ValueError("No evaluation ratings available.")
-
-print("Evaluation source:", args.source)
-print("Total ratings:", len(df))
-
-# 3. Define evaluation dimensions
-dimensions = [
-    "relevance",
-    "personalization",
-    "grounding",
-    "actionability",
-    "clarity"
-]
-
-required = dimensions + ["unsupported_claim"]
-expected_columns = ["case_id", "method", "reviewer"] + required
-
-# 4. Check required columns
-missing_columns = [
-    col for col in expected_columns
-    if col not in df.columns
-]
-
-if missing_columns:
-    raise ValueError(
-        f"Missing CSV columns: {missing_columns}"
-    )
-
-# 5. Convert rating fields to numeric values
-for column in required:
-    df[column] = pd.to_numeric(
-        df[column],
-        errors="coerce"
-    )
-
-# 6. Check completion status
-completed = df[required].notna().all(axis=1)
-
-print("Completed ratings:", completed.sum())
-print("Incomplete ratings:", (~completed).sum())
-
-if not completed.all():
-
-    print("\nIncomplete cases:")
-
-    print(
-        df.loc[
-            ~completed,
-            ["case_id", "method", "reviewer"]
-        ].to_string(index=False)
-    )
-
-    raise ValueError(
-        "Human evaluation is incomplete. "
-        "Fill in the missing ratings before summarizing."
-    )
-
-# 7. Validate rating ranges
-if not df[dimensions].isin([1, 2, 3, 4, 5]).all().all():
-    raise ValueError(
-        "Human ratings must be integers from 1 to 5."
-    )
-
-if not df["unsupported_claim"].isin([0, 1]).all():
-    raise ValueError(
-        "unsupported_claim must be 0 or 1."
-    )
-
-# 8. Validate unique rating records
-if df.duplicated(
-    ["case_id", "method", "reviewer"]
-).any():
-    raise ValueError("Duplicate rating records found.")
-
-# 9. Calculate overall quality
-df["overall_quality"] = df[dimensions].mean(axis=1)
-
-# 10. Compare baseline and personalized methods
-summary = df.groupby("method")[
-    dimensions + [
-        "overall_quality",
-        "unsupported_claim"
-    ]
-].mean()
-
-summary["rating_count"] = df.groupby("method").size()
-
-summary = summary.rename(
-    columns={
-        "unsupported_claim":
-        "unsupported_claim_rating_rate"
-    }
-)
-
-# 11. Save results
-OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-
-# summary.to_csv(OUTPUT)
-summary.to_csv(
-    output / f"coach_{args.source}_metrics.csv"
-)
-
-print("\n===== HUMAN EVALUATION RESULTS =====\n")
-print(summary.round(3))
-
-print("\nResults saved to:", OUTPUT)
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--source", choices=["human", "llm"], default="human")
+    p.add_argument("--partial", action="store_true")
+    a = p.parse_args()
+    df = pd.read_csv(BASE / "evaluation" / f"coach_{a.source}_ratings.csv")
+    result = summarize(df, a.source, a.partial)
+    out = BASE / "results" / f"coach_{a.source}{'_partial' if a.partial else ''}_metrics.csv"
+    out.parent.mkdir(exist_ok=True)
+    result.to_csv(out)
+    print(result.round(3).to_string())
+    print("Saved:", out)

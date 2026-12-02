@@ -2,6 +2,8 @@ import asyncio
 import json
 import csv
 import random
+import hashlib
+from scripts.evaluate_coach import fingerprint
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -134,7 +136,7 @@ async def main():
         "reviewer",
         *DIMENSIONS,
         "unsupported_claim",
-        "comments"
+        "comments", "output_hash"
     ]
 
     rng = random.Random(42)
@@ -149,6 +151,15 @@ async def main():
             encoding="utf-8", newline=""
         ) as f:
             rows = list(csv.DictReader(f))
+
+    hashes = {o["case_id"]: hashlib.sha256(json.dumps(o, sort_keys=True).encode()).hexdigest() for o in outputs}
+    for o in outputs:
+        if o.get("case_hash") != fingerprint(case_lookup[o["case_id"]]):
+            raise ValueError("Stale coach outputs; run evaluate_coach first")
+    if any(r.get("output_hash") != hashes.get(r["case_id"]) for r in rows):
+        import shutil, time
+        shutil.copy2(output_path, output_path.with_name(f"coach_llm_ratings_archive_{time.time_ns()}.csv"))
+        rows = [r for r in rows if r.get("output_hash") == hashes.get(r["case_id"])]
 
     completed = {
         row["case_id"]
@@ -172,7 +183,7 @@ async def main():
 
         # Randomize response order to reduce position bias.
         methods = ["baseline", "personalized"]
-        rng.shuffle(methods)
+        random.Random(case_id).shuffle(methods)
 
         context = {
             "resume": case["resume"],
@@ -201,6 +212,7 @@ async def main():
                     "case_id": case_id,
                     "method": method,
                     "reviewer": "LLM_JUDGE",
+                    "output_hash": hashes[case_id],
                     **{
                         d: rating[d]
                         for d in DIMENSIONS
@@ -237,7 +249,7 @@ async def main():
 
             print("Failed:", case_id, str(error))
             print("Previous results have been saved.")
-            break
+            raise SystemExit(1)
 
         await asyncio.sleep(5)
 

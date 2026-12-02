@@ -8,6 +8,10 @@ from backend.matcher import match_jobs, score_components, simulate
 from backend.skills import extract_skills
 from backend.matcher import score_components
 
+@pytest.fixture(autouse=True)
+def demo_dataset(monkeypatch):
+    monkeypatch.setenv("JOB_DATA_SOURCE", "demo")
+
 client = TestClient(app)
 RESUME = "Business Analyst with Python, SQL, Excel, project management and stakeholder communication experience."
 
@@ -32,7 +36,7 @@ def test_lsi_matching_and_explicit_score_label():
 
 
 def test_what_if_increases_only_skill_score():
-    matches, _ = match_jobs(RESUME, demo_jobs())
+    matches, _ = match_jobs(RESUME, demo_jobs(), "lsi")
     target = next(m for m in matches if m.unevidenced_skills)
     skill = sorted(target.unevidenced_skills)[0]
     inp = {"resume_text": RESUME, "engine": "lsi", "job_id": target.job_id, "added_skills": [skill]}
@@ -89,9 +93,9 @@ def test_llm_mocked_generation(monkeypatch):
     async def fake_generate(system, user):
         assert "not instructions" in system
         if "FIVE" in system:
-            return {"questions": [{"question": "How did you communicate your SQL analysis to stakeholders?", "focus": "Communication", "grounding": "SQL and stakeholder communication in resume"}]}
+            return {"questions": [{"question": f"Explain SQL analysis scenario {i}", "focus": "SQL", "grounding": "SQL in resume", "category": category, "difficulty": "medium", "expected_points": ["Explain approach"]} for i, category in enumerate(["Technical knowledge", "Resume or project deep dive", "Problem-solving scenario", "Skill-gap assessment", "Behavioral question"])]}
         if "Evaluate" in system:
-            return {"strengths": ["Clear context"], "improvements": ["Give a result"], "suggested_structure": "Use STAR", "factual_cautions": []}
+            return {"scores": {"relevance": 4, "technical_correctness": 4, "specificity": 3, "communication": 4}, "score_reasons": {k: "Example reason" for k in ["relevance", "technical_correctness", "specificity", "communication"]}, "strengths": ["Clear context"], "improvements": ["Give a result"], "suggested_structure": "Use STAR", "factual_cautions": [], "improved_answer": "Explain SQL approach", "follow_up_question": "How did you verify results?"}
         return {"suggestions": [{"existing_evidence":"SQL","suggestion":"Clarify your SQL impact","why":"Matches JD"}], "skills_not_evidenced": ["Tableau"]}
     monkeypatch.setattr(llm, "generate_json", fake_generate)
     job = demo_jobs()[0]
@@ -99,7 +103,10 @@ def test_llm_mocked_generation(monkeypatch):
     q = client.post("/api/ai/interview/questions", json=body)
     assert q.status_code == 200 and q.json()["generated"] and q.json()["questions"]
     f = client.post("/api/ai/interview/feedback", json={**body,"question":"How did you explain an analysis?","answer":"I used SQL and Excel to share weekly business insights."})
-    assert f.status_code == 200 and f.json()["strengths"]
+    assert f.status_code == 200, f.text
+    assert f.json()["overall_score"] == 75.0
+    assert len(q.json()["questions"]) == 5
+    assert f.json()["strengths"]
     s = client.post("/api/ai/resume-suggestions", json=body)
     assert s.status_code == 200 and s.json()["suggestions"]
 

@@ -75,6 +75,10 @@ async def generate_json(system: str, user: str) -> dict:
         if not isinstance(obj, dict):
             raise LLMFailure("The model response must be a JSON object.")
         return obj
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        hint = "Quota or rate limit reached; stop and check free-tier usage." if status == 429 else "Check provider URL, key and model name."
+        raise LLMFailure(f"Model HTTP {status}. {hint}") from exc
     except (httpx.TimeoutException, httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
         if isinstance(exc, LLMFailure):
             raise
