@@ -46,3 +46,44 @@ def test_frontend_no_experiment_tab_or_engine_selector():
     assert '$("engine")' not in js
     assert 'runComparison' not in js
     assert 'matching_engine' in js
+
+
+def test_real_evaluation_reports_failed_engine_and_text_only_ablation(monkeypatch):
+    from types import SimpleNamespace
+
+    from scripts import evaluate_real as real
+
+    def match(resume, jobs, engine):
+        if engine == "sbert":
+            raise RuntimeError("Missing model weights")
+        return [
+            SimpleNamespace(job_id="other", semantic_similarity=0.2),
+            SimpleNamespace(job_id="relevant", semantic_similarity=0.9),
+        ], engine
+
+    monkeypatch.setattr(real, "match_jobs", match)
+    inputs = [{"id": "relevant"}, {"id": "other"}]
+    profiles = [
+        {"profile_id": "R1", "resume": RESUME, "relevant_job_ids": ["relevant"]},
+        {"profile_id": "R2", "resume": RESUME, "relevant_job_ids": ["other"]},
+    ]
+    summary, detail, failures = real.evaluate_real(inputs, profiles)
+
+    assert summary["evaluated_profiles"].to_dict() == {"tfidf": 2, "lsi": 2, "sbert": 0}
+    assert summary["expected_profiles"].tolist() == [2, 2, 2]
+    assert summary["complete"].to_dict() == {"tfidf": True, "lsi": True, "sbert": False}
+    assert math.isnan(summary.loc["sbert", "ndcg_at_5"])
+    assert set(failures["profile_id"]) == {"R1", "R2"}
+    case = detail[(detail["model"] == "lsi") & (detail["profile_id"] == "R1")].iloc[0]
+    assert case["text_only_ndcg_at_5"] == 1
+    assert case["skill_coverage_ndcg_delta"] < 0
+
+
+def test_real_evaluation_rejects_duplicate_profiles():
+    import pytest
+
+    from scripts.evaluate_real import evaluate_real
+
+    profile = {"profile_id": "R1", "resume": RESUME, "relevant_job_ids": ["job1"]}
+    with pytest.raises(ValueError, match="unique IDs"):
+        evaluate_real([{"id": "job1"}], [profile, profile])

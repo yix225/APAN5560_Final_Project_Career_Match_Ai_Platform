@@ -33,7 +33,7 @@ curl -X POST http://localhost:8000/api/simulate \
   -d '{"resume_text":"I have worked in business analysis with Python, Excel, SQL, project management, and stakeholder communication experience.","engine":"sbert","job_id":"J01","added_skills":["Tableau"]}'
 ```
 
-Read `baseline`, `simulated`, and `delta`. The simulator is not changing the original text; it is holding the semantic component fixed and adding hypothetical evidence to the skill index.
+In `JOB_DATA_SOURCE=real` mode, replace `J01` with a job ID from your match response. Read `baseline`, `simulated`, and `delta`. The simulator is not changing the original text; it is holding the semantic component fixed and adding hypothetical evidence to the skill index.
 
 ## Generative interview coach
 
@@ -73,4 +73,4 @@ Without an LLM provider, these three endpoints return `503` (configuration requi
 
 ## Separate model comparison
 
-The three-method comparison is **not a public website/API feature in V4**. To run it, open `evaluation/model_comparison.ipynb` or run `python -m scripts.evaluate` from the project root.
+The three-method comparison is **not a public website/API feature in V4**. To run it, open `evaluation/model_comparison.ipynb` from the project root. Run `python -m scripts.evaluate` for fictional examples or `python -m scripts.evaluate_real` for the 20 labeled profiles and 80 collected postings.

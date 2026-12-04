@@ -3,12 +3,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 COPY requirements.txt requirements-sbert.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-ARG INSTALL_SBERT=0
-# because i dont have enough storage - so i change this for the cpu only 
-# uncomment this line and if u have enough storage 
-# RUN if [ "$INSTALL_SBERT" = "1" ]; then pip install --no-cache-dir -r requirements-sbert.txt; fi
-
-# also uncomment the blow section beofre the COPY part 
+ARG INSTALL_SBERT=1
+# Install the CPU build for the default SBERT matching engine.
 RUN if [ "$INSTALL_SBERT" = "1" ]; then \
     pip install --no-cache-dir \
         --index-url https://download.pytorch.org/whl/cpu \

@@ -155,13 +155,18 @@ def score_components(resume_skills: Iterable[str], jd_skills: Iterable[str], sim
     return round(score, 1), round(coverage, 4)
 
 
+@lru_cache(maxsize=256)
+def _job_skills(description: str) -> frozenset[str]:
+    return frozenset(extract_skills(description))
+
+
 def match_jobs(resume: str, jobs: list[dict], engine: str = "lsi") -> tuple[list[Match], str]:
     resume_evidence = skill_mentions(resume)
     rs = frozenset(resume_evidence)
     sims, effective_engine = similarities(resume, [str(j.get("description", "")) for j in jobs], engine)
     results = []
     for i, (job, sim) in enumerate(zip(jobs, sims)):
-        jd = frozenset(extract_skills(str(job.get("description", ""))))
+        jd = _job_skills(str(job.get("description", "")))
         common = rs & jd
         score, coverage = score_components(rs, jd, sim)
         results.append(Match(
