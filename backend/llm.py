@@ -119,20 +119,10 @@ async def interview_questions(resume: str, jd: str, title: str):
 async def interview_questions(
     resume: str,
     jd: str,
-    title: str
+    title: str,
+    *,
+    include_skill_context: bool = True,
 ):
-
-    resume_skills = extract_skills(resume)
-    job_skills = extract_skills(jd)
-
-    matching_skills = sorted(
-        resume_skills & job_skills
-    )
-
-    missing_skills = sorted(
-        job_skills - resume_skills
-    )
-
     system = GROUNDING + """
     Generate exactly FIVE personalized interview questions.
 
@@ -169,10 +159,13 @@ async def interview_questions(
 
     user = _context(resume, jd, title)
 
-    user += (
-        f"\nMATCHING SKILLS: {matching_skills}"
-        f"\nSKILLS NOT EVIDENCED: {missing_skills}"
-    )
+    if include_skill_context:
+        resume_skills = extract_skills(resume)
+        job_skills = extract_skills(jd)
+        user += (
+            f"\nMATCHING SKILLS: {sorted(resume_skills & job_skills)}"
+            f"\nSKILLS NOT EVIDENCED: {sorted(job_skills - resume_skills)}"
+        )
 
     data = await generate_json(system, user)
 

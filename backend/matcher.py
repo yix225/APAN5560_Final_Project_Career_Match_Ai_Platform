@@ -20,6 +20,7 @@ from backend.skills import extract_skills, skill_mentions
 SEMANTIC_WEIGHT = 0.6
 SKILL_WEIGHT = 0.4
 SBERT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+SBERT_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,7 @@ def _lsi_similarities(resume: str, jobs: list[str]) -> tuple[list[float], str]:
 @lru_cache(maxsize=1)
 def _sbert():
     from sentence_transformers import SentenceTransformer
-    return SentenceTransformer(SBERT_MODEL)
+    return SentenceTransformer(SBERT_MODEL, revision=SBERT_REVISION)
 
 
 def has_sbert() -> bool:
@@ -113,28 +114,37 @@ def _text_chunks(text: str, *, chunk_words: int = 110, overlap: int = 20, max_ch
     return chunks
 
 
-def _sbert_similarities(resume: str, jobs: list[str]):
-    if not jobs:
-        return []
-    if not has_sbert():
-        raise ValueError("SBERT is not installed. Rebuild Docker with INSTALL_SBERT=1 or select LSI.")
-    texts = [resume, *jobs]
+def _sbert_vectors(texts: tuple[str, ...]):
     chunks = []
     bounds = []
     for text in texts:
         start = len(chunks)
         chunks.extend(_text_chunks(text))
         bounds.append((start, len(chunks)))
-    try:
-        vectors = _sbert().encode(chunks, normalize_embeddings=True, convert_to_numpy=True)
-    except Exception as exc:
-        raise RuntimeError("SBERT weights could not be loaded. Check first-run internet access/model cache, or use LSI.") from exc
+    vectors = _sbert().encode(chunks, normalize_embeddings=True, convert_to_numpy=True)
     pooled = []
     for start, end in bounds:
         vec = vectors[start:end].mean(axis=0)
         pooled.append(vec / max(np.linalg.norm(vec), 1e-12))
-    matrix = np.asarray(pooled)
-    return np.clip(matrix[1:] @ matrix[0], 0, 1).tolist()
+    return np.asarray(pooled)
+
+
+@lru_cache(maxsize=4)
+def _sbert_job_vectors(jobs: tuple[str, ...]):
+    return _sbert_vectors(jobs)
+
+
+def _sbert_similarities(resume: str, jobs: list[str]):
+    if not jobs:
+        return []
+    if not has_sbert():
+        raise ValueError("SBERT is not installed. Install the optional dependencies or use TF-IDF or LSI.")
+    try:
+        job_vectors = _sbert_job_vectors(tuple(jobs))
+        resume_vector = _sbert_vectors((resume,))[0]
+    except Exception as exc:
+        raise RuntimeError("SBERT could not run. Check first-run internet access and the model cache, or use TF-IDF or LSI.") from exc
+    return np.clip(job_vectors @ resume_vector, 0, 1).tolist()
 
 
 def similarities(resume: str, jobs: list[str], engine: str) -> tuple[list[float], str]:
@@ -199,12 +209,21 @@ def priority_gaps(matches: list[Match], top: int = 5) -> list[dict]:
     return [{"skill": skill, "job_count": count} for skill, count in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
 
 
+def text_score(similarity: float) -> float:
+    return round(100 * similarity, 1)
+
+
+def rank_by_text(matches: list[Match]) -> list[Match]:
+    return sorted(matches, key=lambda match: (-text_score(match.semantic_similarity), match.job_id))
+
+
 def public_match(match: Match) -> dict:
     return {
         "job_id": match.job_id, "title": match.title, "company": match.company,
         "location": match.location, "description": match.description,
         "score": match.score,
         "score_label": "heuristic compatibility index, NOT probability of hiring",
+        "text_score": text_score(match.semantic_similarity),
         "semantic_similarity": round(match.semantic_similarity, 4),
         "skill_coverage": match.skill_coverage,
         "matching_skills": sorted(match.matching_skills),

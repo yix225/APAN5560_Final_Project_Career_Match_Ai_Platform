@@ -27,7 +27,8 @@
 - **LSI (Latent Semantic Indexing)** uses a TF-IDF matrix and **truncated singular value decomposition** into latent dimensions; cosine similarity compares resume and JD in that learned space.
 - **SBERT** optionally encodes each document with pretrained sentence embeddings; cosine similarity compares the vectors.
 - **Skill dictionary** maps known aliases to canonical skill labels. A resume phrase is explicit evidence of a *mention* only.
-- **Heuristic ranking** combines clipped semantic similarity (weight `0.6`) and JD skill coverage (`0.4`). No probabilistic calibration has been conducted.
+- **Browser ranking** sorts by TF-IDF text similarity by default. Skill evidence is presented with each match to explain the role's recognized requirements.
+- **Compatibility index** combines clipped text similarity (weight `0.6`) and JD skill coverage (`0.4`). The simulator uses this index to model a hypothetical skill change.
 - **What-if**: when assuming an additional recognized skill, recompute skill coverage while holding semantic similarity constant. This isolates the *assumed skill evidence* and ensures stability. It does not modify the real resume or claim the candidate learned the skill.
 
 ### Generative functionality
@@ -62,6 +63,6 @@ The included `scripts/evaluate.py` covers parts of (1), (2) and (5) on **fiction
 
 ## V4: product UI versus offline evaluation
 
-The website exposes only Resume & Jobs, Job Matches, What-if Simulator and AI Interview Coach. Users never select a ranking model or see a three-way comparison tab. The default `MATCHING_ENGINE=sbert` can be set to `lsi`/`tfidf` in `.env` for debugging or a smaller offline setup. No model is silently substituted when SBERT is unavailable.
+The website exposes Resume & Jobs, Job Matches, What-if Simulator and AI Interview Coach. The default `MATCHING_ENGINE=tfidf` can be set to `lsi` or `sbert` at launch. The optional SBERT path reuses job embeddings across requests to the same corpus and computes each résumé embedding separately.
 
-The separate `evaluation/model_comparison.ipynb` imports the shared matcher and `scripts.evaluate`. TF-IDF / LSI / SBERT are compared on the same data with P@5, Recall@5, NDCG@5 (synthetic test only). V3's `/api/compare` and `/api/evaluate-demo` public routes are intentionally removed.
+The separate `evaluation/model_comparison.ipynb` covers the offline comparison. `scripts.evaluate_real` compares TF-IDF, LSI and SBERT on the same collected postings and labeled profiles. `scripts.evaluate` runs the fictional diagnostic set.

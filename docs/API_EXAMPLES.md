@@ -20,17 +20,17 @@ curl http://localhost:8000/api/example-resume
 ```bash
 curl -X POST http://localhost:8000/api/match \
   -H 'Content-Type: application/json' \
-  -d '{"resume_text":"I have worked in business analysis with Python, Excel, SQL, project management, and stakeholder communication experience.","engine":"sbert"}'
+  -d '{"resume_text":"I have worked in business analysis with Python, Excel, SQL, project management, and stakeholder communication experience.","engine":"tfidf","rank_by":"text"}'
 ```
 
-Returned JSON contains `recommendations` (top five), `resume_skills`, and `priority_gaps`. With `engine="sbert"`, you must install the optional SBERT dependencies and model weights first.
+Returned JSON contains `recommendations` (top five), `resume_skills`, and `priority_gaps`. The website requests `rank_by="text"` and displays `text_score`. Existing API clients that omit `rank_by` get the 60/40 compatibility ordering using `score`. The optional `engine="sbert"` requires SBERT dependencies and weights.
 
 ## What-if simulation
 
 ```bash
 curl -X POST http://localhost:8000/api/simulate \
   -H 'Content-Type: application/json' \
-  -d '{"resume_text":"I have worked in business analysis with Python, Excel, SQL, project management, and stakeholder communication experience.","engine":"sbert","job_id":"J01","added_skills":["Tableau"]}'
+  -d '{"resume_text":"I have worked in business analysis with Python, Excel, SQL, project management, and stakeholder communication experience.","engine":"tfidf","job_id":"J01","added_skills":["Tableau"]}'
 ```
 
 In `JOB_DATA_SOURCE=real` mode, replace `J01` with a job ID from your match response. Read `baseline`, `simulated`, and `delta`. The simulator is not changing the original text; it is holding the semantic component fixed and adding hypothetical evidence to the skill index.

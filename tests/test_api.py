@@ -35,6 +35,24 @@ def test_lsi_matching_and_explicit_score_label():
     assert obj["priority_gaps"]
 
 
+def test_text_ranking_keeps_the_compatibility_index_for_simulation():
+    payload = {"resume_text": RESUME, "engine": "lsi"}
+    legacy = client.post("/api/match", json=payload).json()
+    ranked = client.post("/api/match", json={**payload, "rank_by": "text"}).json()
+    assert legacy["ranked_by"] == "compatibility"
+    assert ranked["ranked_by"] == "text"
+    assert ranked["recommendations"] == sorted(
+        ranked["recommendations"], key=lambda job: (-job["text_score"], job["job_id"])
+    )
+    target = next(job for job in ranked["recommendations"] if job["unevidenced_skills"])
+    result = client.post("/api/simulate", json={
+        **payload, "job_id": target["job_id"], "added_skills": target["unevidenced_skills"][:1],
+    }).json()
+    assert result["baseline"]["score"] == target["score"]
+    assert result["simulated"]["text_score"] == target["text_score"]
+    assert result["delta"] > 0
+
+
 def test_what_if_increases_only_skill_score():
     matches, _ = match_jobs(RESUME, demo_jobs(), "lsi")
     target = next(m for m in matches if m.unevidenced_skills)

@@ -3,11 +3,11 @@ services:
     build:
       context: .
       args:
-        INSTALL_SBERT: ${INSTALL_SBERT:-1}
+        INSTALL_SBERT: ${INSTALL_SBERT:-0}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     environment:
-      MATCHING_ENGINE: ${MATCHING_ENGINE:-sbert}
+      MATCHING_ENGINE: ${MATCHING_ENGINE:-tfidf}
       LLM_PROVIDER: ${LLM_PROVIDER:-none}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}

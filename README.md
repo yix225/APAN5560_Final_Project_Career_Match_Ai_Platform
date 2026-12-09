@@ -35,7 +35,7 @@ The offline evaluation compares three text-matching methods:
 - **LSI:** TF-IDF with truncated singular value decomposition (SVD).
 - **Sentence-BERT (SBERT):** Pretrained `all-MiniLM-L6-v2` sentence embeddings.
 
-The website defaults to SBERT. When recognizable job skills are present, the compatibility index combines 60% clipped cosine similarity and 40% explicit skill coverage. Otherwise, it uses text similarity alone. A dictionary-based skill extractor maps recognized terms and aliases to canonical skills. The what-if simulator holds text similarity fixed and recalculates skill coverage using hypothetical skills.
+The website ranks jobs by TF-IDF cosine similarity by default. A dictionary-based skill extractor maps recognized terms and aliases to canonical skills and shows matched résumé terms and unevidenced job terms. The what-if simulator uses a separate compatibility index of 60% clipped cosine similarity and 40% explicit skill coverage when jobs have recognizable skills. It keeps text similarity fixed while recalculating hypothetical skill coverage. Jobs with no detected skills use text similarity alone.
 
 The score is a heuristic compatibility index, not a hiring probability. A skill that is not evidenced in a résumé does not necessarily indicate a lack of ability.
 
@@ -45,15 +45,15 @@ The generative AI component is separate from the deterministic matching process.
 
 The real-posting benchmark measures Precision@5, Recall@5, and NDCG@5 against the supplied relevance labels for 20 profiles and 80 jobs.
 
-| Model | Completed profiles | Precision@5 | Recall@5 | NDCG@5 (60/40) | NDCG@5 (text only) |
+| Model | Completed profiles | Text P@5 | Text Recall@5 | Text NDCG@5 | 60/40 NDCG@5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TF-IDF | 20/20 | 0.290 | 0.547 | 0.425 | 0.601 |
-| LSI | 20/20 | 0.300 | 0.529 | 0.473 | 0.506 |
-| SBERT | 0/20 | — | — | — | — |
+| TF-IDF | 20/20 | 0.330 | 0.588 | 0.601 | 0.425 |
+| LSI | 20/20 | 0.290 | 0.551 | 0.506 | 0.473 |
+| SBERT | 20/20 | 0.210 | 0.379 | 0.347 | 0.301 |
 
-Text-only TF-IDF achieved the highest recorded NDCG@5, while LSI performed better under the combined 60/40 score. Adding skill coverage reduced mean NDCG@5 for both completed methods. These results suggest that explicit skill coverage can support explanations without necessarily improving ranking. SBERT was demonstrated in the website, but its offline benchmark was incomplete because the required dependency was unavailable in the evaluation environment.
+Text-only TF-IDF led all three ranking metrics. Adding 40% skill coverage reduced mean NDCG@5 for all three methods on this labeled corpus. The website uses text-only ordering and keeps skill coverage for explanation and simulation. The same corpus guided the design choice, so an independent test set is needed to estimate generalization.
 
-The archived Gemini evaluation includes two cases with baseline and personalized interview questions and answer-feedback examples. Independent human ratings have not been completed. The [QA notes](docs/SUBMISSION_QA.md) also record 18 passing automated tests in the documented test environment.
+Two archived Gemini examples show the interview coach's output format. Their case IDs do not identify the same inputs in the current evaluation set. The archive is illustrative, and the controlled coach benchmark has no completed ratings. The [QA notes](docs/SUBMISSION_QA.md) document the discrepancy and the planned comparison.
 
 Saved evaluation evidence:
 
@@ -83,15 +83,24 @@ See [architecture](docs/ARCHITECTURE.md) and [API examples](docs/API_EXAMPLES.md
 
 Windows users can also run `start_windows.bat`; macOS/Linux users can run `start_mac_linux.sh`.
 
-The default mode uses fictional demo jobs. To use the 80 collected postings, copy `.env.example` to `.env`, set `JOB_DATA_SOURCE=real`, and restart the service. The first SBERT inference requires internet access to download pretrained model weights. If SBERT is unavailable, the application reports an error rather than silently substituting another model.
+The default mode uses fictional demo jobs and runs without SBERT dependencies, model weights, or an LLM key. To use the 80 collected postings, copy `.env.example` to `.env`, set `JOB_DATA_SOURCE=real`, and restart the service.
 
-For an alternative that does not require SBERT weights, set `INSTALL_SBERT=0` and `MATCHING_ENGINE=lsi` in `.env` and rebuild. If port 8000 is occupied, set `APP_PORT` to another available port in `.env`.
+To try SBERT, set `INSTALL_SBERT=1` and `MATCHING_ENGINE=sbert` in `.env` and rebuild. The first SBERT request downloads pretrained weights. Later requests reuse embeddings for up to four recent job corpora. If port 8000 is occupied, set `APP_PORT` to another available port in `.env`.
 
 To stop the service:
 
 ```bash
 docker compose down
 ```
+
+### Run locally without Docker
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+To load settings from a local `.env` file, add `--env-file .env` to the Uvicorn command.
 
 ### Enable the AI Interview Coach
 
@@ -124,6 +133,8 @@ python -m scripts.evaluate_real --output-dir results/reproduction
 
 This writes summary metrics, per-profile results, and failure records without overwriting the checked-in benchmark outputs. SBERT requires its pretrained weights; unavailable methods are reported as incomplete.
 
+With a provider configured, run `python -m scripts.evaluate_coach --limit 24` for the controlled question comparison. Both variants receive the same résumé, job description, and instructions. The enhanced variant also receives extracted matching and unevidenced skill lists. Use the rating forms for independent review after generation. The title-only historical archive belongs to an earlier protocol.
+
 For the synthetic diagnostic benchmark, run `python -m scripts.evaluate`, or open `evaluation/model_comparison.ipynb` in Jupyter or VS Code after installing `notebook`, `pandas`, and `matplotlib`. The synthetic cases are for diagnostic testing and should not be interpreted as real-world accuracy evidence.
 
 Run the automated tests with:
@@ -148,8 +159,8 @@ python -m pytest -q
 
 ## Limitations and Future Work
 
-- Complete the SBERT ranking benchmark and independently validate the relevance labels.
-- Evaluate alternative scoring weights and distinguish résumé evidence from actual skills.
+- Independently validate the relevance labels and test the selected ranking method on held-out data.
+- Assess how dictionary coverage varies by industry, seniority and wording.
 - Conduct human review of generated interview questions and answer feedback.
 - Expand the evaluation corpus beyond the selected companies and job categories.
 - Use fictional or anonymized résumés for demonstrations. A configured cloud LLM may receive submitted text; this educational prototype is not designed as a production hiring system.
