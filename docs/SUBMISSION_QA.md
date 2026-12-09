@@ -1,37 +1,42 @@
 # CareerMatch AI submission QA
 
-Reviewed on December 3, 2026, from upstream commit `47087f5`.
+## Ranking benchmark
 
-## Changes and verification
+All three methods completed 20 profiles against 80 Greenhouse postings with zero failures. The benchmark uses repository-provided labels. No independent review of those labels is documented.
 
-| Finding | Change and evidence |
-| --- | --- |
-| The checked-in ranking CSV marked one profile per method complete although the repository contains 20 profiles. The notebook could graph that snapshot as a completed comparison. | Reran the experiment on all 20 labeled profiles and 80 collected postings. Every method reports its completed and expected counts. The script writes failures and returns a failing exit status for incomplete runs. The notebook checks coverage against the current profile file and its old embedded chart was cleared. |
-| Switching jobs while coach requests were pending could display the previous role's questions under the new role. A failed matching request could also send a different resume to the coach while retaining the old job result. | Kept the successful match input with its results, ignored responses for superseded selections, and reset the answer when the role or question changed. Exercised the event handlers with delayed responses and a failed match. The old copy reproduced all three failures. The updated copy passed the same checks. |
-| The web flow hid the matched resume term and the coach's grounding, and skill-gap coverage always showed a denominator of five. | Displayed the matched term, question grounding and answer points. Gap coverage now uses the number of recommendations actually shown. Verified using a two-job response in the frontend event test. |
-| A direct Docker build omitted SBERT by default while FastAPI selected SBERT. | Aligned the Dockerfile build argument with Compose and the application default. Reviewed the configuration. A clean Docker build and first SBERT inference remain open. |
+| Method | Profiles | Text P@5 | Text Recall@5 | Text NDCG@5 | 60/40 NDCG@5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TF-IDF | 20/20 | 0.330 | 0.588 | 0.601 | 0.425 |
+| LSI | 20/20 | 0.290 | 0.551 | 0.506 | 0.473 |
+| SBERT | 20/20 | 0.210 | 0.379 | 0.347 | 0.301 |
 
-**Executed checks.** All 18 pytest tests passed. Local Uvicorn HTTP verified the homepage, Swagger and OpenAPI, TXT upload, loading 80 real postings, LSI returning five matches, the What-if score increase, and the coach's configuration error. Node verified the frontend event handlers with a simulated DOM and responses. The environment lacked a runnable Chromium executable, Docker, SBERT dependencies and a configured LLM for live testing. The LLM schema is covered by a mocked-provider test.
+[Summary](../results/real_model_metrics.csv) · [Per-profile results](../results/real_model_details.csv) · [Failure CSV](../results/evaluation_failures.csv)
 
-## Ranking results
+Text-only TF-IDF is the website default. The browser displays that ranking score and surfaces skill evidence separately. The what-if simulator uses the 60/40 index. Existing API callers can still use the compatibility ordering. Adding the 40% skill weight sometimes helped individual profiles. For LSI, R003 improved from 0.000 to 0.613 NDCG@5, while R020 fell from 1.000 to 0.571.
 
-The source dataset contains 369 raw Greenhouse rows and a cleaned, sampled set of 80 postings from Airbnb, Cloudflare, Databricks, Figma and Stripe. The 20 resume-like test profiles have repository-provided relevance labels. Their origin and whether they received independent review should be recorded before submission. These scores measure agreement with the supplied labels for this corpus.
+An exploratory weight sweep used the same job and résumé text similarities, exact dictionary coverage, score rounding, and tie-break as the main benchmark. Each weight assigns its complement to text similarity. Job descriptions with no detected skills use text similarity for any tested weight. TF-IDF reached 0.628 at 10% skill weight on the same labels. Treat this as an in-sample sensitivity result pending a held-out test.
 
-| Method | Profiles | P@5 | Recall@5 | NDCG@5 (60/40) | NDCG@5 (text only) | NDCG change |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| TF-IDF | 20/20 | 0.2900 | 0.5467 | 0.4250 | 0.6014 | −0.1764 |
-| LSI | 20/20 | 0.3000 | 0.5292 | 0.4731 | 0.5061 | −0.0330 |
-| SBERT | 0/20 | — | — | — | — | — |
+| Skill weight | 0% | 10% | 20% | 30% | 40% | 50% | 60% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TF-IDF | 0.601 | 0.628 | 0.575 | 0.504 | 0.425 | 0.365 | 0.332 |
+| LSI | 0.506 | 0.514 | 0.511 | 0.494 | 0.473 | 0.456 | 0.410 |
+| SBERT | 0.347 | 0.366 | 0.370 | 0.330 | 0.301 | 0.253 | 0.266 |
 
-The text-only comparison uses the same similarity output, inputs, relevance labels, score precision, and tie-break. LSI improved for 8 profiles, tied for 2 and declined for 10 with the skill component. For example, R003 improved from 0.0000 to 0.6131 and R020 declined from 1.0000 to 0.5706. Both effects are visible in the per-profile CSV. The strongest current claim is that the skill component can help some cases and hurt others. Report the fixed 60/40 rule as a heuristic and complete the same ablation for SBERT before recommending a weight or an engine.
+The comparison ran on CPU using Python 3.12.16, scikit-learn 1.8.0, NumPy 2.3.5, pandas 2.2.3, PyTorch 2.6.0+cpu, sentence-transformers 3.4.1 and transformers 4.49.0. The SBERT model revision is pinned in [matcher.py](../backend/matcher.py). With its weights already on disk, the 80-posting SBERT run took 24.4 seconds for the first request, including model initialization and job encoding, and 0.014 seconds at the median for the remaining 19 requests with the same job corpus. These are local benchmark measurements.
 
-Full test output is in [real_model_metrics.csv](../results/real_model_metrics.csv), [real_model_details.csv](../results/real_model_details.csv) and [evaluation_failures.csv](../results/evaluation_failures.csv). Results were reproduced with Python 3.12, scikit-learn 1.8.0, NumPy 2.3.5 and pandas 2.2.3.
+## Generative interview coach
 
-## Checks before the final submission
+The [historical Gemini archive](../results/coach_outputs_archive_1796244538826551000.json) contains two runs with five questions per variant in each run. All 10 personalized questions contain grounding text and expected answer points. The title-only baseline did not request these fields. The archived C001 concerns data engineering and references Airflow and Spark. The archived C002 concerns Java backend engineering and references Redis. Both IDs now point to a Stripe Data Analyst role in the current test set. Exact archived inputs are unavailable and their outputs cannot be paired with the current labels. The inspection establishes the output format only.
 
-1. **Fresh Docker build.** Follow the [startup instructions](../README.md#start-the-website-docker) from a fresh checkout. Confirm that the default SBERT path returns Top 5 after the first model download, then run the same flow with `JOB_DATA_SOURCE=real`. Use Swagger at `/docs` to verify `POST /api/match` and `POST /api/simulate`. Record the tested commit, operating system and whether the model was already cached.
-2. **Complete the ranking run.** Install the evaluation and SBERT dependencies and run `python -m scripts.evaluate_real`. Check for 20/20 and an empty failure CSV for every method. Review the labeling procedure and document the dataset source and limits. Include the text-only comparison and one result in each direction.
-3. **Check live coach output.** With the team's provider configured, generate five questions and score one answer on an anonymized or fictional profile. Manually verify the claims against the resume and JD. The repository includes two archived Gemini cases and blank review forms. For a stronger comparison, provide both variants with the same resume and JD, then vary only the structured skill context and prompt.
-4. **Package the course deliverables.** Submit the GitHub link, report and presentation by December 10 at 11:59 p.m. Document how the FastAPI service relates to the Assignment 1 API. The report needs the problem and data, approach, quantitative results, lessons and each member's actual contribution. Prepare three slides for the December 11 three-minute presentation. The recorded video is optional under the instructor's November 21 announcement.
+The [current runner](../scripts/evaluate_coach.py) uses the same provider, prompt instructions, résumé and job description for both question variants. One variant also receives extracted matching and unevidenced skills. The evaluation fingerprint includes the protocol and case input. The current dataset contains 24 cases forming 12 strong-versus-weak answer pairs for feedback checks. Fresh provider outputs and independent ratings are pending. During the recorded run, no live Gemini credentials were available.
 
-Course references include the [assignment](https://courseworks2.columbia.edu/courses/253746/assignments/1702728), the instructor's November 20 clarification to Group 6 and the November 21 class announcement. The clarification allows pretrained models and external API access and emphasizes structured skill extraction, custom matching and quantitative evidence.
+## Product checks
+
+- Passed 19 automated tests with a cached SBERT model. The coach response schema is exercised with a mocked provider.
+- Verified the browser against local Uvicorn for both the 12 fictional postings and the 80 collected postings. Tested TXT upload, sample résumé, five text-ranked matches, evidence display, skill simulation and the unconfigured-coach message. Verified the OpenAPI route.
+- For the fictional Data Analyst match, text similarity was 40.9%. Adding Power BI raised the hypothetical index from 59.5 to 64.5 and left text similarity unchanged.
+- Docker configuration was reviewed. A Docker image build and live Gemini calls remain unverified.
+
+## Reproduction
+
+Follow the [README](../README.md) for local startup. Use `python -m scripts.evaluate_real --output-dir results/reproduction` for the ranking experiment, and `python -m pytest -q` for the automated tests. Run `python -m scripts.evaluate_coach --limit 24` after configuring a provider. Review outputs with the independent rating forms before treating question or feedback quality as measured.

@@ -13,12 +13,12 @@ from pydantic import BaseModel, Field, model_validator
 from pypdf import PdfReader
 
 from backend import llm
-from backend.matcher import has_sbert, match_jobs, priority_gaps, public_match, simulate
+from backend.matcher import has_sbert, match_jobs, priority_gaps, public_match, rank_by_text, simulate
 from backend.skills import SKILLS, extract_skills
 
 BASE = Path(__file__).resolve().parents[1]
 DATA = BASE / "data"
-DEFAULT_MATCHING_ENGINE = os.getenv("MATCHING_ENGINE", "sbert").strip().lower()
+DEFAULT_MATCHING_ENGINE = os.getenv("MATCHING_ENGINE", "tfidf").strip().lower()
 if DEFAULT_MATCHING_ENGINE not in {"tfidf", "lsi", "sbert"}:
     raise ValueError("MATCHING_ENGINE must be one of: tfidf, lsi, sbert")
 app = FastAPI(title="CareerMatch AI", version="4.0.0", description="Explainable matching + generative AI interview coach")
@@ -48,6 +48,10 @@ class BaseInput(BaseModel):
 class SimulateInput(BaseInput):
     job_id: str
     added_skills: list[str] = Field(default_factory=list, max_length=25)
+
+
+class MatchInput(BaseInput):
+    rank_by: Literal["compatibility", "text"] = "compatibility"
 
 
 class AIInput(BaseModel):
@@ -121,7 +125,7 @@ def health():
             "llm": llm.settings(),
             "methods": {"lsi": True, "tfidf": True, "sbert_installed": has_sbert()},
             "matching_engine": DEFAULT_MATCHING_ENGINE,
-            "scoring": "60% semantic + 40% evidence of JD skills (if skills detected); NOT a hiring probability"}
+            "scoring": "The website ranks by text similarity. The what-if index uses 60% text similarity and 40% job skill coverage when available."}
 
 # modify the function to load the jobs from the database or the demo jobs
 @app.get("/api/jobs")
@@ -174,9 +178,12 @@ async def parse_resume(file: UploadFile = File(...)):
 # add the note to the function
 
 @app.post("/api/match")
-def match(payload: BaseInput):
+def match(payload: MatchInput):
     ranked, effective = compute(payload.resume_text, jobs_as_dicts(payload.jobs), payload.engine)
+    if payload.rank_by == "text":
+        ranked = rank_by_text(ranked)
     return {"engine_requested": payload.engine, "engine_used": effective,
+            "ranked_by": payload.rank_by,
             "total_jobs": len(ranked), "resume_skills": sorted(extract_skills(payload.resume_text)),
             "recommendations": [public_match(m) for m in ranked[:5]],
             "priority_gaps": priority_gaps(ranked),

@@ -8,14 +8,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from backend.matcher import match_jobs
+from backend.matcher import match_jobs, rank_by_text
 from scripts.evaluate import ranking_metrics
 
 BASE = Path(__file__).resolve().parents[1]
 METHODS = ("tfidf", "lsi", "sbert")
 DETAIL_COLUMNS = [
     "model", "profile_id", "precision_at_5", "recall_at_5", "ndcg_at_5",
-    "relevant_found_at_5", "text_only_ndcg_at_5", "skill_coverage_ndcg_delta",
+    "relevant_found_at_5", "text_only_precision_at_5", "text_only_recall_at_5",
+    "text_only_ndcg_at_5", "skill_coverage_ndcg_delta",
 ]
 
 
@@ -47,21 +48,23 @@ def evaluate_real(jobs: list[dict], cases: list[dict]):
 
             relevant = set(case["relevant_job_ids"])
             metrics = ranking_metrics([job.job_id for job in ranked], relevant)
-            text_only = sorted(
-                ranked, key=lambda job: (-round(100 * job.semantic_similarity, 1), job.job_id)
+            text_metrics = ranking_metrics(
+                [job.job_id for job in rank_by_text(ranked)], relevant
             )
-            text_ndcg = ranking_metrics([job.job_id for job in text_only], relevant)["ndcg_at_5"]
             details.append({
                 **row,
                 **metrics,
-                "text_only_ndcg_at_5": text_ndcg,
-                "skill_coverage_ndcg_delta": metrics["ndcg_at_5"] - text_ndcg,
+                "text_only_precision_at_5": text_metrics["precision_at_5"],
+                "text_only_recall_at_5": text_metrics["recall_at_5"],
+                "text_only_ndcg_at_5": text_metrics["ndcg_at_5"],
+                "skill_coverage_ndcg_delta": metrics["ndcg_at_5"] - text_metrics["ndcg_at_5"],
             })
 
     detail = pd.DataFrame(details, columns=DETAIL_COLUMNS)
     failure = pd.DataFrame(failures, columns=["model", "profile_id", "error"])
     metric_columns = [
         "precision_at_5", "recall_at_5", "ndcg_at_5",
+        "text_only_precision_at_5", "text_only_recall_at_5",
         "text_only_ndcg_at_5", "skill_coverage_ndcg_delta",
     ]
     summary = detail.groupby("model")[metric_columns].mean().reindex(METHODS)

@@ -1,4 +1,4 @@
-model,evaluated_profiles,expected_profiles,precision_at_5,recall_at_5,ndcg_at_5,text_only_ndcg_at_5,skill_coverage_ndcg_delta,complete
-tfidf,20,20,0.290000,0.546667,0.425007,0.601386,-0.176379,True
-lsi,20,20,0.300000,0.529167,0.473097,0.506130,-0.033034,True
-sbert,0,20,,,,,,False
+model,evaluated_profiles,expected_profiles,precision_at_5,recall_at_5,ndcg_at_5,text_only_precision_at_5,text_only_recall_at_5,text_only_ndcg_at_5,skill_coverage_ndcg_delta,complete
+tfidf,20,20,0.290000,0.546667,0.425007,0.330000,0.587500,0.601386,-0.176379,True
+lsi,20,20,0.300000,0.529167,0.473097,0.290000,0.550833,0.506130,-0.033034,True
+sbert,20,20,0.230000,0.418333,0.300716,0.210000,0.379167,0.346914,-0.046198,True

@@ -42,11 +42,11 @@
           </div>
           <div class="panel">
             <div class="panel-heading"><div><p class="overline">STEP 02</p><h2>Target opportunities</h2></div><span class="small-icon">⌕</span></div>
-            <div class="data-pill"><span>●</span> <strong id="job-count">12</strong> Loaded job descriptions <span class="pill-note">Included</span></div>
+            <div class="data-pill"><span>●</span> <strong id="job-count">—</strong> Loaded job descriptions <span class="pill-note">Included</span></div>
             <p class="muted">Start with the provided job descriptions, or add your own target role below. Sample listings are not real vacancies.</p>
             <div class="job-form"><label class="field-label" for="custom-title">Optional: add your own job description</label><input id="custom-title" placeholder="Job title (e.g. Implementation Consultant)" maxlength="120"><input id="custom-company" placeholder="Company (optional)" maxlength="120"><textarea id="custom-jd" rows="5" placeholder="Paste job responsibilities and qualifications…" maxlength="12000"></textarea><button type="button" id="add-custom" disabled class="ghost-button">+ Add job to matches</button></div>
             <hr>
-            <p class="microcopy">We combine semantic similarity (60%) with explicit skill coverage (40%). The score is not an employment probability.</p>
+            <p class="microcopy">Jobs are ranked by text similarity. Review the matched skill terms and explore new skills in the what-if simulator.</p>
             <button type="button" id="run-match" disabled class="primary-button">Find my matches <span>→</span></button>
           </div>
         </div>
@@ -54,7 +54,7 @@
 
       <section class="page" id="page-matches" aria-label="Matches">
         <div class="eyebrow">EXPLORE YOUR OPTIONS</div><h1 class="section-title">Your top <em>matches.</em></h1>
-        <p class="lead">Not just a score: understand which requirements your resume actually mentions.</p>
+        <p class="lead">Ranked by text similarity. Select a role to see the skill terms your resume mentions.</p>
         <div id="no-matches" class="empty-state"><span>⌕</span><h2>No matches yet</h2><p>Start by adding your resume and finding matches.</p><button type="button" class="primary-button" data-goto="setup">Go to setup →</button></div>
         <div id="match-content" hidden>
           <div class="metrics-row"><div class="metric-card"><span>Jobs compared</span><strong id="total-jobs">—</strong></div><div class="metric-card"><span>Detected skills</span><strong id="detected-skills">—</strong></div><div class="metric-card"><span>Matching system</span><strong id="engine-used">—</strong></div></div>
@@ -66,7 +66,7 @@
       <section class="page" id="page-simulator" aria-label="What-if simulator">
         <div class="eyebrow">EXPLORE POSSIBILITY</div><h1 class="section-title">What if you <em>leveled up?</em></h1><p class="lead">Select an unmentioned skill to see the change in our transparent compatibility index. This is hypothetical, not verification of a qualification.</p>
         <div id="no-simulator" class="empty-state"><h2>Run matching first</h2><p>The simulator uses your selected job and the original matching results.</p><button type="button" class="primary-button" data-goto="setup">Upload resume →</button></div>
-        <div id="sim-content" hidden><div class="layout-two"><div class="panel"><p class="overline">YOUR TARGET ROLE</p><h2 id="sim-job-title"></h2><p class="muted" id="sim-company"></p><h3 class="subheading">Choose skills to simulate</h3><div id="sim-skills" class="skill-options"></div><button type="button" class="primary-button" id="run-sim">Recalculate score →</button></div><div class="panel sim-score-panel"><p class="overline">COMPATIBILITY INDEX</p><div class="score-compare"><div><span>Baseline</span><strong id="base-score">—</strong></div><span class="arrow-big">→</span><div><span>Hypothetical</span><strong id="new-score">—</strong></div></div><div class="progress-track"><div id="sim-progress" class="progress-fill"></div></div><p id="sim-delta" class="change-line">Choose skills and recalculate.</p><p class="microcopy">The semantic portion stays fixed while the explicit JD-skill coverage is recalculated. This score is not a hiring probability.</p></div></div></div>
+        <div id="sim-content" hidden><div class="layout-two"><div class="panel"><p class="overline">YOUR TARGET ROLE</p><h2 id="sim-job-title"></h2><p class="muted" id="sim-company"></p><h3 class="subheading">Choose skills to simulate</h3><div id="sim-skills" class="skill-options"></div><button type="button" class="primary-button" id="run-sim">Recalculate score →</button></div><div class="panel sim-score-panel"><p class="overline">COMPATIBILITY INDEX</p><div class="score-compare"><div><span>Baseline</span><strong id="base-score">—</strong></div><span class="arrow-big">→</span><div><span>Hypothetical</span><strong id="new-score">—</strong></div></div><div class="progress-track"><div id="sim-progress" class="progress-fill"></div></div><p id="sim-delta" class="change-line">Choose skills and recalculate.</p><p class="microcopy">This index combines 60% text similarity and 40% skill coverage when job skills are detected. Only skill coverage changes in this simulation.</p></div></div></div>
       </section>
 
 <section class="page" id="page-coach" aria-label="Generative AI interview coach">

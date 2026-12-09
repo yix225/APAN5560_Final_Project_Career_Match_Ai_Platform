@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const state = {
   jobs: [], matchContext: null, results: null, selected: null,
-  selectionVersion: 0, questions: [], engine: "sbert",
+  selectionVersion: 0, questions: [], engine: "tfidf",
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notify(message, kind="info") {const box=$("notice");box.textContent=message;box.className="notice"+(kind==="info"?"":" "+kind);box.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
@@ -27,7 +27,16 @@ function onSelected() {
   const evidence = Object.entries(m.evidence || {})
     .map(([skill, term]) => `<li>${esc(skill)} — “${esc(term)}”</li>`)
     .join("");
-  $("match-details").innerHTML=`<p class="overline">${esc(m.company)} · ${esc(m.location)}</p><h2>${esc(m.title)}</h2><div class="details-score">${fmt(m.score)}</div><p class="muted">Heuristic index · NOT probability of hiring</p><div class="detail-divider"></div><div class="detail-meta">Semantic similarity: <strong>${fmt(m.semantic_similarity*100)}</strong> · Skill coverage: <strong>${fmt(m.skill_coverage*100)}</strong></div><p class="details-h">✓ Evidenced in resume</p><div class="chip-wrap">${skillChips(m.matching_skills)}</div>${evidence ? `<details><summary>Matched terms in the resume</summary><ul>${evidence}</ul></details>` : ""}<p class="details-h">○ Not evidenced in resume</p><div class="chip-wrap">${skillChips(m.unevidenced_skills,true)}</div>`;
+  $("match-details").innerHTML = `
+    <p class="overline">${esc(m.company)} · ${esc(m.location)}</p>
+    <h2>${esc(m.title)}</h2>
+    <div class="details-score">${fmt(m.text_score)}</div>
+    <p class="muted">Text similarity</p>
+    <div class="detail-divider"></div>
+    <div class="detail-meta">Job skill terms evidenced <strong>${m.matching_skills.length}/${m.jd_skills.length}</strong></div>
+    <p class="details-h">✓ Evidenced in resume</p><div class="chip-wrap">${skillChips(m.matching_skills)}</div>
+    ${evidence ? `<details><summary>Matched terms in the resume</summary><ul>${evidence}</ul></details>` : ""}
+    <p class="details-h">○ Not evidenced in resume</p><div class="chip-wrap">${skillChips(m.unevidenced_skills,true)}</div>`;
   $("sim-job-title").textContent=m.title;$("sim-company").textContent=m.company;$("base-score").textContent=fmt(m.score);$("new-score").textContent=fmt(m.score);$("sim-progress").style.width=m.score+"%";$("sim-delta").textContent="Choose skills and recalculate.";
   const target=$("sim-skills");target.innerHTML="";m.unevidenced_skills.forEach(skill=>{const label=document.createElement("label");label.className="skill-option";const cb=document.createElement("input");cb.type="checkbox";cb.value=skill;label.append(cb,document.createTextNode(skill));target.append(label);});if(!m.unevidenced_skills.length)target.textContent="No missing terms in our small skill dictionary for this job.";
   $("coach-job-title").textContent=m.title;$("coach-company").textContent=m.company;
@@ -40,11 +49,31 @@ function onSelected() {
   document.querySelectorAll(".job-card").forEach(el=>el.classList.toggle("active",el.dataset.jobId===m.job_id));
 }
 function renderMatches(){const result=state.results;$("no-matches").hidden=true;$("match-content").hidden=false;$("total-jobs").textContent=result.total_jobs;$("detected-skills").textContent=result.resume_skills.length;$("engine-used").textContent=result.engine_used.toUpperCase();const list=$("job-results");list.innerHTML="";
- result.recommendations.forEach((m,i)=>{const b=document.createElement("button");b.type="button";b.className="job-card";b.dataset.jobId=m.job_id;b.innerHTML=`<div class="job-card-top"><div><h3>${i+1}. ${esc(m.title)}</h3><p>${esc(m.company)} · ${esc(m.location)}</p></div><span class="score-tag">${fmt(m.score)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${m.score}%"></div></div><div class="muted">${m.matching_skills.length} skills mentioned · ${m.unevidenced_skills.length} skill terms not evidenced</div>`;b.addEventListener("click",()=>{state.selected=m;onSelected();});list.appendChild(b);});
+ result.recommendations.forEach((m,i)=>{const b=document.createElement("button");b.type="button";b.className="job-card";b.dataset.jobId=m.job_id;b.innerHTML=`<div class="job-card-top"><div><h3>${i+1}. ${esc(m.title)}</h3><p>${esc(m.company)} · ${esc(m.location)}</p></div><span class="score-tag">${fmt(m.text_score)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${m.text_score}%"></div></div><div class="muted">${m.matching_skills.length} skills mentioned · ${m.unevidenced_skills.length} skill terms not evidenced</div>`;b.addEventListener("click",()=>{state.selected=m;onSelected();});list.appendChild(b);});
  $("priority-gaps").innerHTML=result.priority_gaps.slice(0,7).map(x=>`<div class="gap-row"><span>${esc(x.skill)}</span><strong>${x.job_count}/${result.recommendations.length} jobs</strong></div>`).join("")||'<span class="muted">No gaps detected.</span>';
  state.selected=result.recommendations[0]||null;onSelected();
 }
-async function load(){try{const [health,jobs]=await Promise.all([api("/api/health"),api("/api/jobs")]);state.jobs=jobs.jobs;$("run-match").disabled=false;$("add-custom").disabled=false;$("job-count").textContent=state.jobs.length;$("connection-status").textContent="API connected";$("provider-status").textContent=health.llm.configured?`✦ ${health.llm.provider}: ${health.llm.model}`:"AI model not configured";$("coach-model-status").textContent=health.llm.configured?`Model: ${health.llm.model}`:"Setup API / Ollama to enable";state.engine=health.matching_engine || "sbert"; if(state.engine==="sbert" && !health.methods.sbert_installed){notify("Sentence-BERT is not installed. Set INSTALL_SBERT=1 and rebuild, or use MATCHING_ENGINE=lsi for the lightweight version.","error");}}catch(e){$("connection-status").textContent="API unavailable";notify(e.message,"error");}}
+async function load() {
+  try {
+    const [health, jobs] = await Promise.all([api("/api/health"), api("/api/jobs")]);
+    state.jobs = jobs.jobs;
+    state.engine = health.matching_engine || "tfidf";
+    $("run-match").disabled = false;
+    $("add-custom").disabled = false;
+    $("job-count").textContent = state.jobs.length;
+    $("connection-status").textContent = "API connected";
+    $("provider-status").textContent = health.llm.configured
+      ? `✦ ${health.llm.provider}: ${health.llm.model}` : "AI model not configured";
+    $("coach-model-status").textContent = health.llm.configured
+      ? `Model: ${health.llm.model}` : "Configure a model provider to enable";
+    if (state.engine === "sbert" && !health.methods.sbert_installed) {
+      notify("Install optional SBERT dependencies or switch MATCHING_ENGINE to tfidf or lsi.", "error");
+    }
+  } catch (error) {
+    $("connection-status").textContent = "API unavailable";
+    notify(error.message, "error");
+  }
+}
 
 // helper function for the display the new feedback 
 function renderCoachFeedback(result) {
@@ -177,7 +206,7 @@ window.addEventListener("DOMContentLoaded", () => {
       const results = await api("/api/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(context),
+        body: JSON.stringify({ ...context, rank_by: "text" }),
       });
       state.matchContext = context;
       state.results = results;
